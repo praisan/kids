@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weighted Roulette Wheel</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #e74c3c;
+            --bg: #f4f7f6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+            height: 100vh;
+        }
+
+        h1 { color: var(--primary); margin-bottom: 10px; }
+        
+        /* Layout */
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            justify-content: center;
+            align-items: flex-start;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        /* Controls Section */
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 300px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+
+        input[type="text"] {
+            flex: 2;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        input[type="number"] {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 50px;
+        }
+
+        button {
+            cursor: pointer;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .btn-remove { background: #ff7675; color: white; }
+        .btn-remove:hover { background: #d63031; }
+
+        .btn-add {
+            background: #0984e3;
+            color: white;
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px;
+        }
+        .btn-add:hover { background: #0069d9; }
+
+        .instructions {
+            margin-top: 20px;
+            font-size: 0.9em;
+            color: #666;
+            text-align: center;
+            font-style: italic;
+        }
+
+        /* Wheel Section */
+        .wheel-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        canvas {
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        canvas:active {
+            transform: scale(0.98);
+        }
+
+        /* Pointer */
+        .pointer {
+            position: absolute;
+            top: 50%;
+            right: -20px;
+            transform: translateY(-50%);
+            width: 0; 
+            height: 0; 
+            border-top: 20px solid transparent;
+            border-bottom: 20px solid transparent;
+            border-right: 40px solid var(--primary);
+            z-index: 10;
+        }
+
+        .winner-display {
+            margin-top: 20px;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--accent);
+            height: 40px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1>Custom Weighted Roulette</h1>
+
+    <div class="container">
+        <div class="controls">
+            <h3>Options & Weights</h3>
+            <div id="input-list">
+                </div>
+            <button class="btn-add" onclick="addRow()">+ Add Option</button>
+            
+            <div class="instructions">
+                <p><strong>Hold Click</strong> on the wheel to spin.</p>
+                <p><strong>Release</strong> to stop.</p>
+            </div>
+        </div>
+
+        <div class="wheel-container">
+            <div class="pointer"></div>
+            <canvas id="wheelCanvas" width="500" height="500"></canvas>
+            <div id="winner" class="winner-display">Hold to Spin...</div>
+        </div>
+    </div>
+
+    <script>
+        // --- Configuration ---
+        const canvas = document.getElementById('wheelCanvas');
+        const ctx = canvas.getContext('2d');
+        const winnerText = document.getElementById('winner');
+        const width = canvas.width;
+        const height = canvas.height;
+        const centerX = width / 2;
+        const centerY = height / 2;
+        const radius = width / 2 - 20; // Padding
+        
+        // Physics variables
+        let currentAngle = 0; // Current rotation in radians
+        let spinSpeed = 0;
+        let isSpinning = false;
+        const maxSpeed = 0.5; // Max radians per frame
+        const acceleration = 0.01; // How fast it speeds up
+        const friction = 0.98; // How fast it slows down (0.99 = slow stop, 0.90 = fast stop)
+        
+        // Data
+        // Start with some default data
+        let segments = [
+            { text: "1", weight: 1 },
+            { text: "2", weight: 1 },
+            { text: "3", weight: 1 }, // Smaller chance
+            { text: "4", weight:1 },
+            { text: "5", weight: 1 },
+            { text: "6", weight: 1 } 
+        ];
+
+        // Colors palette
+        const colors = [
+            '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40',
+            '#e6194b', '#3cb44b', '#ffe119', '#4363d8', '#f58231', '#911eb4'
+        ];
+
+        // --- Logic ---
+
+        function init() {
+            renderInputs();
+            animate();
+        }
+
+        // 1. Render HTML Inputs
+        function renderInputs() {
+            const list = document.getElementById('input-list');
+            list.innerHTML = '';
+            
+            segments.forEach((seg, index) => {
+                const div = document.createElement('div');
+                div.className = 'input-group';
+                div.innerHTML = `
+                    <input type="text" value="${seg.text}" oninput="updateSegment(${index}, 'text', this.value)" placeholder="Label">
+                    <input type="number" value="${seg.weight}" oninput="updateSegment(${index}, 'weight', this.value)" min="0" step="0.1">
+                    <button class="btn-remove" onclick="removeRow(${index})">×</button>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function addRow() {
+            segments.push({ text: `Option ${segments.length + 1}`, weight: 1 });
+            renderInputs();
+        }
+
+        function removeRow(index) {
+            if (segments.length > 1) {
+                segments.splice(index, 1);
+                renderInputs();
+            }
+        }
+
+        function updateSegment(index, key, value) {
+            if (key === 'weight') {
+                segments[index][key] = parseFloat(value) || 0;
+            } else {
+                segments[index][key] = value;
+            }
+        }
+
+        // 2. Drawing the Wheel
+        function drawWheel() {
+            ctx.clearRect(0, 0, width, height);
+            
+            // Calculate total weight
+            const totalWeight = segments.reduce((sum, seg) => sum + seg.weight, 0);
+            
+            if (totalWeight === 0) return;
+
+            let startAngle = currentAngle;
+
+            segments.forEach((seg, i) => {
+                // Calculate slice size in radians based on weight
+                const sliceAngle = (seg.weight / totalWeight) * (2 * Math.PI);
+                const endAngle = startAngle + sliceAngle;
+
+                // Draw Slice
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+                ctx.fillStyle = colors[i % colors.length];
+                ctx.fill();
+                ctx.stroke();
+
+                // Draw Text
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                ctx.rotate(startAngle + sliceAngle / 2);
+                ctx.textAlign = "right";
+                ctx.fillStyle = "#fff";
+                ctx.font = "bold 18px Arial";
+                ctx.shadowColor = "rgba(0,0,0,0.5)";
+                ctx.shadowBlur = 4;
+                // Draw text slightly inward from edge
+                ctx.fillText(seg.text, radius - 20, 5); 
+                ctx.restore();
+
+                startAngle = endAngle;
+            });
+
+            // Draw Center Cap
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 20, 0, 2 * Math.PI);
+            ctx.fillStyle = "white";
+            ctx.fill();
+            ctx.stroke();
+        }
+
+        // 3. Animation & Physics
+        function animate() {
+            // Physics Logic
+            if (isSpinning) {
+                // Accelerate
+                if (spinSpeed < maxSpeed) {
+                    spinSpeed += acceleration;
+                }
+            } else {
+                // Decelerate (Friction)
+                spinSpeed *= friction;
+            }
+
+            // Stop completely if very slow
+            if (spinSpeed < 0.001) {
+                spinSpeed = 0;
+                determineWinner(); // Check winner when stopped
+            } else {
+                winnerText.textContent = "Spinning...";
+            }
+
+            currentAngle += spinSpeed;
+            drawWheel();
+            
+            requestAnimationFrame(animate);
+        }
+
+        // 4. Calculate Winner
+        function determineWinner() {
+            if (spinSpeed > 0) return; // Only calculate if stopped
+
+            const totalWeight = segments.reduce((sum, seg) => sum + seg.weight, 0);
+            
+            // Normalize current angle to 0 - 2PI range
+            // The pointer is at 0 radians (Right side).
+            // We rotate clockwise.
+            // We need to find the effective angle of the pointer relative to the wheel's rotation.
+            const effectiveAngle = (2 * Math.PI - (currentAngle % (2 * Math.PI))) % (2 * Math.PI);
+
+            let accumulatedAngle = 0;
+            let winner = null;
+
+            for (let seg of segments) {
+                const sliceAngle = (seg.weight / totalWeight) * (2 * Math.PI);
+                
+                // Check if effective angle falls within this slice
+                if (effectiveAngle >= accumulatedAngle && effectiveAngle < accumulatedAngle + sliceAngle) {
+                    winner = seg.text;
+                    break;
+                }
+                accumulatedAngle += sliceAngle;
+            }
+
+            if (winner) {
+                winnerText.textContent = `Winner: ${winner}`;
+            }
+        }
+
+        // --- Interaction Handlers ---
+
+        function startSpin() { isSpinning = true; }
+        function stopSpin() { isSpinning = false; }
+
+        // Mouse
+        canvas.addEventListener('mousedown', startSpin);
+        document.addEventListener('mouseup', stopSpin); // Document ensures we catch release even if mouse leaves canvas
+
+        // Touch (Mobile)
+        canvas.addEventListener('touchstart', (e) => { e.preventDefault(); startSpin(); });
+        document.addEventListener('touchend', stopSpin);
+
+        // Start
+        init();
+
+    </script>
+</body>
+</html>
