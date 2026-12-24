@@ -1,3 +1,4 @@
 * [ฝึกบวกเลข 1-20](https://praisan.github.io/kids/ฝึกบวกเลข.html)
 * [วงล้อหมุนตัวเลือก](https://praisan.github.io/kids/WeightedRouletteWheel.html)
 * [ผจญภัยรอบรู้ศาสนากับน้องเหมียว (สังคมศึกษา ป.2 หน่วยที่ 6)](https://praisan.github.io/kids/social-p2-unit6.html)
+* [Brinkfire (เกมยิง 3 มิติ เล่นกับบอท)](https://praisan.github.io/kids/brinkfire.html)
