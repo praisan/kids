@@ -1,0 +1,2111 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ผจญภัยรอบรู้ศาสนากับน้องเหมียว : สังคมศึกษา ป.2 หน่วยที่ 6</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: #FFFBEB;
+            background-image: radial-gradient(#FDE68A 1.4px, transparent 1.4px);
+            background-size: 24px 24px;
+            -webkit-tap-highlight-color: transparent;
+        }
+        @keyframes popIn { 0% { transform: scale(0.95); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        .animate-pop { animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+        @keyframes slideIn { 0% { transform: translateY(12px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+        .animate-slide { animation: slideIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+        @keyframes bounceSlow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+        .animate-bounce-slow { animation: bounceSlow 2.2s ease-in-out infinite; }
+        @keyframes catWiggle { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+        .animate-cat-wiggle { animation: catWiggle 2.4s ease-in-out infinite; }
+        @keyframes catJump { 0%, 100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-12px) scale(1.1); } 60% { transform: translateY(-4px) scale(1.04); } }
+        .animate-cat-jump { animation: catJump 0.6s ease-in-out 2; }
+        @keyframes shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
+        .animate-shake { animation: shake 0.45s ease-in-out; }
+        @keyframes bump { 0%,100% { transform: scale(1); } 50% { transform: scale(1.25); } }
+        .animate-bump { animation: bump 0.3s ease-in-out; }
+        @keyframes starPop { 0% { transform: scale(0) rotate(-90deg); } 70% { transform: scale(1.4) rotate(15deg); } 100% { transform: scale(1) rotate(0); } }
+        .animate-star { display: inline-block; animation: starPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+        @keyframes heartBreak { 0% { transform: scale(1); } 30% { transform: scale(1.5); } 100% { transform: scale(1); filter: grayscale(1); opacity: .35; } }
+        .heart-lost { animation: heartBreak 0.6s ease-out forwards; }
+        @keyframes glow { 0%,100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, .0); } 50% { box-shadow: 0 0 0 6px rgba(250, 204, 21, .8); } }
+        .hint-glow { animation: glow 0.9s ease-in-out infinite; border-color: #FACC15 !important; }
+        @keyframes nodePulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+        .node-current { animation: nodePulse 1.4s ease-in-out infinite; }
+        .fly-fish {
+            position: fixed; z-index: 65; font-size: 28px; pointer-events: none;
+            transition: transform 0.7s cubic-bezier(0.5, -0.3, 0.6, 1), opacity 0.7s ease-in;
+        }
+        .float-text {
+            position: fixed; z-index: 66; pointer-events: none; font-weight: 700;
+            transition: transform 0.9s ease-out, opacity 0.9s ease-in;
+        }
+        .eliminated { opacity: .3 !important; text-decoration: line-through; filter: grayscale(1); transform: scale(.97); pointer-events: none; }
+        .toast { animation: slideIn .35s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; transition: opacity .4s, transform .4s; }
+        .toast-out { opacity: 0; transform: translateY(-12px); }
+        .match-card.selected { border-color: #F59E0B !important; background: #FEF3C7 !important; transform: scale(1.03); box-shadow: 0 6px 16px rgba(245,158,11,.3); }
+        .match-card.matched { pointer-events: none; }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col items-center justify-start py-4 px-3 sm:py-8 sm:px-6">
+
+    <canvas id="fx-canvas" class="fixed inset-0 pointer-events-none z-[60]"></canvas>
+    <div id="toast-area" class="fixed top-3 left-1/2 -translate-x-1/2 z-[70] flex flex-col gap-2 items-center w-[92%] max-w-sm pointer-events-none"></div>
+
+    <div id="app" class="w-full max-w-2xl">
+
+        <!-- ==================== 1. หน้าแรก / แผนที่ด่าน ==================== -->
+        <section id="home-screen" class="animate-pop">
+            <div class="bg-gradient-to-br from-amber-400 via-orange-400 to-rose-400 rounded-3xl p-5 sm:p-7 text-white shadow-lg border-4 border-white text-center mb-5 relative overflow-hidden">
+                <div class="absolute top-12 left-4 text-3xl opacity-20 select-none rotate-[-15deg]">🐾</div>
+                <div class="absolute bottom-3 right-5 text-4xl opacity-20 select-none rotate-[18deg]">🐾</div>
+
+                <!-- แถบสถานะผู้เล่น -->
+                <div class="flex items-center justify-between gap-2 mb-3 relative z-10">
+                    <div id="home-fish-chip" class="bg-white/95 text-amber-900 font-bold py-1.5 px-3.5 rounded-full shadow-sm text-sm sm:text-base flex items-center gap-1.5">
+                        <span>🐟</span> <span id="home-fish">0</span> <span class="font-medium text-amber-700">ปลาทู</span>
+                    </div>
+                    <button onclick="openShop()" class="bg-white/95 hover:bg-white text-rose-600 font-bold py-1.5 px-3.5 rounded-full shadow-sm text-sm sm:text-base flex items-center gap-1.5 transition-all active:scale-95">
+                        <span>🛍️</span> แต่งตัวน้องแมว
+                    </button>
+                </div>
+
+                <!-- น้องแมว (แตะได้) -->
+                <div class="flex justify-center mb-2 relative">
+                    <button id="home-cat-btn" onclick="petCat()" aria-label="แตะน้องแมว" class="w-28 h-28 sm:w-32 sm:h-32 bg-white/95 rounded-full flex items-center justify-center shadow-md border-4 border-amber-200 animate-cat-wiggle focus:outline-none">
+                        <div id="home-cat" class="w-24 h-24 sm:w-28 sm:h-28"></div>
+                    </button>
+                    <div id="home-cat-bubble" class="hidden absolute -bottom-2 left-1/2 -translate-x-1/2 translate-y-full w-64 z-20"><div id="home-cat-line" class="bg-white text-amber-900 text-sm font-medium rounded-2xl px-3 py-2 shadow-lg"></div></div>
+                </div>
+                <div class="text-xs text-white/90 mb-2">👆 แตะน้องแมวดูสิ!</div>
+
+                <h1 class="text-2xl sm:text-3xl font-bold leading-snug drop-shadow-sm">
+                    ผจญภัยรอบรู้ศาสนา<br>
+                    <span class="text-yellow-100 text-xl sm:text-2xl">สังคมศึกษา ป.2 หน่วยที่ 6</span>
+                </h1>
+
+                <!-- เลเวลน้องแมว -->
+                <div class="bg-white/25 backdrop-blur-sm rounded-2xl px-4 py-2.5 mt-3 text-left">
+                    <div class="flex items-center justify-between text-sm sm:text-base font-bold mb-1.5">
+                        <span>⚡ Lv.<span id="cat-level">1</span> <span id="cat-title">ลูกแมวน้อย</span></span>
+                        <span class="text-xs sm:text-sm font-medium text-white/90" id="cat-level-next">อีก 20 ปลาทูจะเลเวลอัป</span>
+                    </div>
+                    <div class="w-full h-3 bg-white/40 rounded-full overflow-hidden">
+                        <div id="cat-level-bar" class="h-full bg-gradient-to-r from-yellow-200 to-white rounded-full transition-all duration-700" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ตั้งค่า -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border-2 border-amber-100 mb-5 flex flex-col sm:flex-row items-center justify-around gap-4">
+                <label class="flex items-center gap-3 cursor-pointer select-none w-full sm:w-auto justify-between sm:justify-start">
+                    <span class="text-base font-medium text-slate-700 flex items-center gap-2"><span class="text-xl">🔀</span> สลับลำดับข้อ</span>
+                    <div class="relative inline-block w-12 h-7 align-middle select-none">
+                        <input type="checkbox" id="toggle-shuffle" checked class="sr-only peer" onchange="saveSettings()">
+                        <div class="w-12 h-7 bg-slate-300 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-1 after:left-1 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+                    </div>
+                </label>
+                <div class="hidden sm:block w-px h-6 bg-amber-200"></div>
+                <label class="flex items-center gap-3 cursor-pointer select-none w-full sm:w-auto justify-between sm:justify-start">
+                    <span class="text-base font-medium text-slate-700 flex items-center gap-2"><span class="text-xl">🔊</span> เสียงประกอบ</span>
+                    <div class="relative inline-block w-12 h-7 align-middle select-none">
+                        <input type="checkbox" id="toggle-sound" checked class="sr-only peer" onchange="saveSettings()">
+                        <div class="w-12 h-7 bg-slate-300 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-1 after:left-1 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+                    </div>
+                </label>
+            </div>
+
+            <!-- แผนที่ด่าน -->
+            <div class="mb-5">
+                <h2 class="text-lg font-bold text-amber-900 px-1 flex items-center justify-between gap-2 mb-1">
+                    <span class="flex items-center gap-2"><span>🗺️</span> แผนที่ผจญภัย</span>
+                    <span class="text-sm font-semibold bg-amber-100 text-amber-800 px-3 py-0.5 rounded-full border border-amber-200">⭐ <span id="total-stars">0</span> / 18</span>
+                </h2>
+                <p class="text-sm text-slate-600 px-1 mb-3">ผ่านด่านให้ได้อย่างน้อย 1 ดาว (ตอบถูก 50% ขึ้นไป) เพื่อปลดล็อกด่านถัดไปนะ 🔓</p>
+                <div id="stage-map" class="relative space-y-3"></div>
+            </div>
+
+            <!-- มินิเกม -->
+            <div class="bg-gradient-to-r from-violet-50 to-fuchsia-50 rounded-3xl p-5 sm:p-6 shadow-md border-2 border-violet-200 mb-5">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-12 h-12 rounded-2xl bg-violet-500 text-white flex items-center justify-center text-2xl shadow-sm shrink-0">🎮</div>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-bold text-violet-900">มินิเกมแสนสนุก</h3>
+                        <p class="text-sm text-violet-700">เล่นได้ทุกเมื่อ เก็บปลาทูเพิ่มได้อีกเพียบ!</p>
+                    </div>
+                </div>
+                <div id="minigame-list" class="grid grid-cols-2 gap-2.5 sm:gap-3"></div>
+            </div>
+
+            <!-- เหรียญรางวัล -->
+            <div class="bg-white rounded-3xl p-5 shadow-sm border-2 border-amber-100 mb-5">
+                <h3 class="text-lg font-bold text-amber-900 flex items-center justify-between mb-3">
+                    <span class="flex items-center gap-2"><span>🏅</span> สมุดสะสมเหรียญรางวัล</span>
+                    <span class="text-sm font-semibold text-amber-700"><span id="badge-count">0</span> / <span id="badge-total">10</span></span>
+                </h3>
+                <div id="badge-grid" class="grid grid-cols-5 gap-2"></div>
+                <p id="badge-desc" class="text-sm text-slate-600 mt-3 bg-amber-50 rounded-xl px-3 py-2 border border-amber-100">👆 แตะเหรียญเพื่อดูวิธีรับรางวัล</p>
+            </div>
+
+            <div class="text-center text-xs text-slate-400 pb-6 space-x-3">
+                <button onclick="teacherUnlock()" class="underline hover:text-slate-600">🔓 ปลดล็อกทุกด่าน (สำหรับคุณครู)</button>
+                <button onclick="confirmReset()" class="underline hover:text-slate-600">🗑️ เริ่มเก็บคะแนนใหม่</button>
+            </div>
+        </section>
+
+        <!-- ==================== 2. หน้าทำข้อสอบ ==================== -->
+        <section id="quiz-screen" class="hidden">
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <button onclick="confirmGoHome()" class="bg-white hover:bg-amber-50 text-slate-700 font-bold py-2 px-3.5 rounded-2xl border-2 border-amber-200 shadow-sm transition-all active:scale-95 text-sm sm:text-base flex items-center gap-1.5">
+                    <span>🗺️</span> แผนที่
+                </button>
+                <div class="flex items-center gap-2">
+                    <div id="hearts" class="bg-white py-1.5 px-3 rounded-2xl border-2 border-rose-200 shadow-sm text-lg sm:text-xl tracking-wider" aria-label="พลังหัวใจ"></div>
+                    <div id="streak-chip" class="hidden bg-orange-100 text-orange-700 font-bold py-2 px-3 rounded-2xl border-2 border-orange-300 shadow-sm text-sm sm:text-base">🔥 <span id="streak-num">0</span></div>
+                    <div id="fish-chip" class="bg-amber-100 text-amber-900 font-bold py-2 px-3 rounded-2xl border-2 border-amber-300 shadow-sm text-sm sm:text-base flex items-center gap-1">
+                        <span>🐟</span> <span id="quiz-fish">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border-2 border-amber-100 mb-3">
+                <div class="flex items-center justify-between text-sm sm:text-base font-bold text-slate-600 mb-2 gap-2">
+                    <span id="quiz-topic-label" class="truncate text-amber-800">หมวดหมู่</span>
+                    <span class="shrink-0 bg-amber-50 text-amber-800 px-3 py-0.5 rounded-full border border-amber-200">
+                        ข้อ <span id="quiz-current-num">1</span> / <span id="quiz-total-num">30</span>
+                    </span>
+                </div>
+                <div class="relative w-full h-4 bg-amber-100 rounded-full">
+                    <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    <div id="quiz-progress-cat" class="absolute -top-3 text-xl transition-all duration-500" style="left: 0%">🐈</div>
+                </div>
+            </div>
+
+            <div class="bg-gradient-to-r from-orange-50 to-amber-50 rounded-3xl p-3 sm:p-4 border-2 border-orange-200 mb-3 flex items-center gap-3 shadow-sm">
+                <div id="quiz-cat-avatar" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white border-2 border-orange-200 flex items-center justify-center shadow-sm shrink-0 p-1"></div>
+                <div id="quiz-cat-speech" aria-live="polite" class="text-sm sm:text-base font-medium text-amber-900 leading-snug"></div>
+            </div>
+
+            <div id="question-card" class="bg-white rounded-3xl p-5 sm:p-7 shadow-md border-2 border-amber-200 mb-3">
+                <div id="question-topic-chip" class="hidden inline-block text-xs sm:text-sm font-semibold bg-sky-50 text-sky-700 border border-sky-200 rounded-full px-3 py-0.5 mb-2"></div>
+                <h2 id="question-text" class="text-lg sm:text-2xl font-bold text-slate-800 leading-relaxed">กำลังโหลดโจทย์...</h2>
+                <div class="flex flex-wrap gap-2 mt-4">
+                    <button id="speak-btn" onclick="speakQuestion()" class="hidden bg-sky-50 hover:bg-sky-100 text-sky-700 font-semibold text-sm py-1.5 px-3 rounded-xl border-2 border-sky-200 transition-all active:scale-95">🔈 ฟังโจทย์</button>
+                    <button id="helper-btn" onclick="useHelper()" class="bg-violet-50 hover:bg-violet-100 text-violet-700 font-semibold text-sm py-1.5 px-3 rounded-xl border-2 border-violet-200 transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed">
+                        🐾 อุ้งเท้าวิเศษ ตัดตัวเลือก (เหลือ <span id="helper-count">1</span>)
+                    </button>
+                </div>
+            </div>
+
+            <div id="choices-container" class="space-y-3 mb-4"></div>
+
+            <div id="feedback-box" class="hidden rounded-3xl p-4 sm:p-5 border-2 mb-4 animate-pop" aria-live="polite">
+                <div class="flex items-start gap-3">
+                    <div id="feedback-icon" class="text-3xl sm:text-4xl shrink-0">😻</div>
+                    <div class="flex-1">
+                        <h3 id="feedback-title" class="text-lg sm:text-xl font-bold mb-1"></h3>
+                        <p id="feedback-explanation" class="text-slate-700 text-sm sm:text-base leading-relaxed"></p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="next-btn-wrapper" class="hidden">
+                <button onclick="nextQuestion()" class="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold py-4 px-6 rounded-2xl shadow-md border-2 border-emerald-600 transition-all active:scale-95 text-lg sm:text-xl flex items-center justify-center gap-2">
+                    <span id="next-btn-text">ข้อต่อไป</span> <span>▶</span>
+                </button>
+            </div>
+            <p class="hidden sm:block text-center text-xs text-slate-400 mt-3">⌨️ กดเลข 1–4 เพื่อเลือกคำตอบ • กด Enter เพื่อไปข้อต่อไป</p>
+        </section>
+
+        <!-- ==================== 3. หน้าสรุปผล ==================== -->
+        <section id="result-screen" class="hidden">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-4 border-amber-200 text-center mb-5">
+                <div id="result-cat" class="w-28 h-28 sm:w-32 sm:h-32 mx-auto mb-1 animate-bounce-slow"></div>
+                <div id="result-stars" class="text-5xl sm:text-6xl mb-3 tracking-widest h-16"></div>
+                <h2 id="result-title" class="text-2xl sm:text-3xl font-bold text-amber-900 mb-2"></h2>
+                <p id="result-subtitle" class="text-slate-600 text-base sm:text-lg mb-5"></p>
+
+                <div class="grid grid-cols-3 gap-2 sm:gap-3 mb-4">
+                    <div class="bg-sky-50 rounded-2xl p-3 border-2 border-sky-200">
+                        <div class="text-xs sm:text-sm text-sky-800 font-medium mb-1">ตอบถูก ✅</div>
+                        <div class="text-2xl sm:text-3xl font-bold text-sky-600"><span id="result-score">0</span><span class="text-base text-sky-400">/<span id="result-total">0</span></span></div>
+                    </div>
+                    <div class="bg-emerald-50 rounded-2xl p-3 border-2 border-emerald-200">
+                        <div class="text-xs sm:text-sm text-emerald-800 font-medium mb-1">ความแม่นยำ 🎯</div>
+                        <div id="result-percent" class="text-2xl sm:text-3xl font-bold text-emerald-600">0%</div>
+                    </div>
+                    <div class="bg-amber-50 rounded-2xl p-3 border-2 border-amber-200">
+                        <div class="text-xs sm:text-sm text-amber-800 font-medium mb-1">ปลาทู 🐟</div>
+                        <div class="text-2xl sm:text-3xl font-bold text-amber-600">+<span id="result-fish">0</span></div>
+                    </div>
+                </div>
+                <div class="flex flex-wrap justify-center gap-2 mb-4 text-sm font-semibold">
+                    <span class="bg-orange-50 text-orange-700 border border-orange-200 rounded-full px-3 py-1">🔥 คอมโบสูงสุด <span id="result-combo">0</span> ข้อติด</span>
+                    <span id="result-hearts-chip" class="bg-rose-50 text-rose-700 border border-rose-200 rounded-full px-3 py-1">❤️ หัวใจเหลือ <span id="result-hearts">3</span></span>
+                </div>
+                <div id="result-bank" class="bg-amber-50 border-2 border-dashed border-amber-300 rounded-2xl p-3 text-amber-900 font-semibold text-sm sm:text-base mb-3"></div>
+                <div id="result-unlock" class="hidden bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3 text-emerald-800 font-bold text-sm sm:text-base mb-3 animate-pop"></div>
+                <div id="result-levelup" class="hidden bg-gradient-to-r from-yellow-100 to-amber-100 border-2 border-yellow-300 rounded-2xl p-3 text-amber-900 font-bold text-base sm:text-lg mb-3 animate-pop"></div>
+
+                <div class="space-y-3 mt-5">
+                    <button id="next-stage-btn" onclick="playNextStage()" class="hidden w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold py-3.5 px-5 rounded-2xl shadow-md transition-all active:scale-95 text-base sm:text-lg">
+                        ▶ ไปด่านต่อไปเลย!
+                    </button>
+                    <button id="retry-wrong-btn" onclick="retryWrongQuestions()" class="hidden w-full bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-bold py-3.5 px-5 rounded-2xl shadow-md transition-all active:scale-95 text-base sm:text-lg">
+                        🎯 ทบทวนเฉพาะข้อที่ตอบผิด (<span id="wrong-count-label">0</span> ข้อ)
+                    </button>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="retrySameQuiz()" class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-3.5 px-4 rounded-2xl shadow-sm transition-all active:scale-95 text-base sm:text-lg">🔄 เล่นอีกครั้ง</button>
+                        <button onclick="goHome()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3.5 px-4 rounded-2xl border-2 border-slate-200 transition-all active:scale-95 text-base sm:text-lg">🗺️ แผนที่</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border-2 border-amber-100">
+                <button onclick="toggleReviewList()" class="w-full flex items-center justify-between font-bold text-amber-900 text-base sm:text-lg py-1">
+                    <span class="flex items-center gap-2"><span>📖</span> ดูเฉลยทั้งหมด</span>
+                    <span id="review-toggle-icon" class="transition-transform duration-200 text-xl">▼</span>
+                </button>
+                <div id="review-list-container" class="hidden space-y-3 mt-4 pt-4 border-t-2 border-amber-100"></div>
+            </div>
+        </section>
+
+        <!-- ==================== 4. หน้ามินิเกม ==================== -->
+        <section id="game-screen" class="hidden">
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <button onclick="confirmQuitGame()" class="bg-white hover:bg-amber-50 text-slate-700 font-bold py-2 px-3.5 rounded-2xl border-2 border-amber-200 shadow-sm transition-all active:scale-95 text-sm sm:text-base flex items-center gap-1.5">
+                    <span>🗺️</span> แผนที่
+                </button>
+                <div class="flex items-center gap-2">
+                    <div id="game-round-label" class="bg-violet-100 text-violet-800 font-bold py-2 px-3 rounded-2xl border-2 border-violet-200 text-sm"></div>
+                    <div class="bg-rose-50 text-rose-700 font-bold py-2 px-3 rounded-2xl border-2 border-rose-200 text-sm">❌ <span id="game-mistakes">0</span></div>
+                </div>
+            </div>
+            <div class="bg-gradient-to-r from-violet-50 to-fuchsia-50 rounded-3xl p-3 sm:p-4 border-2 border-violet-200 mb-3 flex items-center gap-3 shadow-sm">
+                <div id="game-cat-avatar" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white border-2 border-violet-200 flex items-center justify-center shadow-sm shrink-0 p-1"></div>
+                <div id="game-cat-speech" aria-live="polite" class="text-sm sm:text-base font-medium text-violet-900 leading-snug"></div>
+            </div>
+            <div class="bg-white rounded-3xl p-4 sm:p-6 shadow-md border-2 border-violet-200 mb-4">
+                <h2 id="game-title" class="text-lg sm:text-2xl font-bold text-slate-800 mb-1"></h2>
+                <p id="game-instruction" class="text-sm sm:text-base text-slate-600 mb-4"></p>
+                <div id="game-board"></div>
+                <div id="game-end" class="hidden text-center py-2">
+                    <div id="game-end-cat" class="w-28 h-28 mx-auto animate-bounce-slow"></div>
+                    <h3 class="text-2xl font-bold text-violet-900 mb-1">ภารกิจสำเร็จ! 🎉</h3>
+                    <p id="game-end-text" class="text-slate-600 mb-3"></p>
+                    <div class="text-4xl font-bold text-amber-600 mb-2">+<span id="game-end-fish">0</span> 🐟</div>
+                    <div id="game-end-levelup" class="hidden bg-gradient-to-r from-yellow-100 to-amber-100 border-2 border-yellow-300 rounded-2xl p-3 text-amber-900 font-bold mb-3"></div>
+                    <div class="grid grid-cols-2 gap-3 mt-4">
+                        <button onclick="gameRetry && gameRetry()" class="bg-violet-500 hover:bg-violet-600 text-white font-bold py-3.5 px-4 rounded-2xl shadow-sm transition-all active:scale-95">🔄 เล่นอีกครั้ง</button>
+                        <button onclick="goHome()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3.5 px-4 rounded-2xl border-2 border-slate-200 transition-all active:scale-95">🗺️ แผนที่</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ==================== MODAL ยืนยัน (ใช้ร่วมกัน) ==================== -->
+    <div id="confirm-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border-4 border-amber-200 text-center animate-pop">
+            <div id="confirm-icon" class="text-5xl mb-3">🐱</div>
+            <h3 id="confirm-title" class="text-xl font-bold text-slate-800 mb-2"></h3>
+            <p id="confirm-text" class="text-slate-600 text-sm sm:text-base mb-6"></p>
+            <div id="confirm-buttons" class="grid grid-cols-2 gap-3"></div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL ร้านแต่งตัวน้องแมว ==================== -->
+    <div id="shop-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50" onclick="if(event.target===this) closeShop()">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 max-w-lg w-full shadow-2xl border-4 border-rose-200 animate-pop max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-xl font-bold text-rose-700">🛍️ ร้านแต่งตัวน้องแมว</h3>
+                <button onclick="closeShop()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600" aria-label="ปิด">✕</button>
+            </div>
+            <div class="flex items-center gap-4 bg-gradient-to-r from-rose-50 to-amber-50 rounded-2xl p-3 border-2 border-rose-100 mb-4">
+                <div id="shop-cat" class="w-24 h-24 shrink-0 bg-white rounded-full border-4 border-amber-200 p-1"></div>
+                <div>
+                    <div class="text-sm text-slate-600">ปลาทูในกระปุก</div>
+                    <div class="text-3xl font-bold text-amber-600">🐟 <span id="shop-fish">0</span></div>
+                    <div class="text-xs text-slate-500 mt-1">ซื้อแล้วแตะ "ใส่" / "ถอด" ได้ตลอดนะ</div>
+                </div>
+            </div>
+            <div id="shop-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. ข้อมูลหมวดหมู่และคลังข้อสอบ (คงเนื้อหาเดิมทั้ง 30 ข้อ)
+           ===================================================================== */
+        const QUIZ_TOPICS = [
+            {
+                id: 'topic1',
+                title: 'หมวดที่ 1: พระพุทธศาสนาที่เป็นเอกลักษณ์ของชาติไทย',
+                icon: '🛕',
+                colorClass: 'from-amber-50 to-orange-50 border-amber-200 hover:border-amber-400',
+                badgeClass: 'bg-amber-500 text-white'
+            },
+            {
+                id: 'topic2',
+                title: 'หมวดที่ 2: สรุปพุทธประวัติ',
+                icon: '🪷',
+                colorClass: 'from-emerald-50 to-teal-50 border-emerald-200 hover:border-emerald-400',
+                badgeClass: 'bg-emerald-500 text-white'
+            },
+            {
+                id: 'topic3',
+                title: 'หมวดที่ 3: ศาสนาต่าง ๆ',
+                icon: '🌍',
+                colorClass: 'from-sky-50 to-blue-50 border-sky-200 hover:border-sky-400',
+                badgeClass: 'bg-sky-500 text-white'
+            },
+            {
+                id: 'topic4',
+                title: 'หมวดที่ 4: การสวดมนต์ไหว้พระและแผ่เมตตา',
+                icon: '🙏',
+                colorClass: 'from-purple-50 to-fuchsia-50 border-purple-200 hover:border-purple-400',
+                badgeClass: 'bg-purple-500 text-white'
+            },
+            {
+                id: 'topic5',
+                title: 'หมวดที่ 5: การทำบุญตักบาตร',
+                icon: '🍚',
+                colorClass: 'from-rose-50 to-pink-50 border-rose-200 hover:border-rose-400',
+                badgeClass: 'bg-rose-500 text-white'
+            }
+        ];
+
+        // รายการข้อสอบทั้งหมด 30 ข้อ คัดประเด็นสำคัญครบทั้ง 5 หมวด (ระบบจะสลับตัวเลือกให้อัตโนมัติ)
+        const QUIZ_DATA = [
+            // === หมวดที่ 1: พระพุทธศาสนาที่เป็นเอกลักษณ์ของชาติไทย (6 ข้อ) ===
+            {
+                id: 1,
+                topicId: 'topic1',
+                question: 'คำว่า "เอกลักษณ์" หมายถึงข้อใด',
+                choices: [
+                    'ลักษณะที่เหมือนกัน หรือมีร่วมกัน',
+                    'ลักษณะที่แตกต่างกันของแต่ละคน',
+                    'สิ่งของที่มีราคาแพงและหายาก',
+                    'สถานที่ท่องเที่ยวที่สวยงาม'
+                ],
+                answer: 'ลักษณะที่เหมือนกัน หรือมีร่วมกัน',
+                explanation: 'เอกลักษณ์ หมายถึง ลักษณะที่เหมือนกัน หรือมีร่วมกัน'
+            },
+            {
+                id: 2,
+                topicId: 'topic1',
+                question: 'ข้อใดเป็น "อุปนิสัย" ของคนไทยที่ได้รับอิทธิพลจากหลักธรรมทางพระพุทธศาสนา',
+                choices: [
+                    'การเคารพเชื่อฟังผู้ใหญ่ อ่อนน้อมถ่อมตน และมีความเมตตา',
+                    'การใส่ชุดซุปเปอร์ฮีโร่ไปเดินห้างสรรพสินค้า',
+                    'การยืนตรงเคารพธงชาติทุกเช้า',
+                    'การแข่งขันกีฬาในโรงเรียน'
+                ],
+                answer: 'การเคารพเชื่อฟังผู้ใหญ่ อ่อนน้อมถ่อมตน และมีความเมตตา',
+                explanation: 'หลักธรรมในพระพุทธศาสนาหล่อหลอมให้คนไทยมีความเคารพผู้ใหญ่ อ่อนน้อมถ่อมตน กตัญญู มีเมตตา และให้อภัยกัน'
+            },
+            {
+                id: 3,
+                topicId: 'topic1',
+                question: 'ในสังคมไทยสมัยก่อน สถานที่ใดเป็นศูนย์กลางการดำเนินชีวิตและเป็นสถานศึกษาเล่าเรียนหนังสือ',
+                choices: [
+                    'วัด',
+                    'ห้างสรรพสินค้า',
+                    'สถานีรถไฟ',
+                    'สนามกีฬา'
+                ],
+                answer: 'วัด',
+                explanation: 'สังคมไทยมีวัดเป็นศูนย์กลางการดำเนินชีวิต ศูนย์รวมความสามัคคี และในอดีตยังเป็นสถานศึกษาของคนไทยด้วย'
+            },
+            {
+                id: 4,
+                topicId: 'topic1',
+                question: 'ในอดีต ใครทำหน้าที่เป็นครูถ่ายทอดความรู้และอบรมสั่งสอนให้แก่คนไทย',
+                choices: [
+                    'พระสงฆ์',
+                    'พ่อค้า',
+                    'ทหาร',
+                    'ชาวนา'
+                ],
+                answer: 'พระสงฆ์',
+                explanation: 'ในอดีตพระสงฆ์เป็นผู้สอนสั่ง อบรม และถ่ายทอดความรู้ให้แก่ผู้คน'
+            },
+            {
+                id: 5,
+                topicId: 'topic1',
+                question: 'ข้อใดเป็น "ประเพณี" ไทยที่มีความเกี่ยวเนื่องกับพระพุทธศาสนา',
+                choices: [
+                    'งานทอดกฐิน และงานอุปสมบท',
+                    'วันฮาโลวีน',
+                    'วันวาเลนไทน์',
+                    'วันคริสต์มาส'
+                ],
+                answer: 'งานทอดกฐิน และงานอุปสมบท',
+                explanation: 'ประเพณีไทยที่เกี่ยวกับพระพุทธศาสนา เช่น งานแต่งงาน งานทอดกฐิน งานอุปสมบท และงานศพ'
+            },
+            {
+                id: 6,
+                topicId: 'topic1',
+                question: 'วันสำคัญทางพระพุทธศาสนาในข้อใดที่ทางราชการกำหนดให้เป็นวันหยุดราชการทั้งหมด',
+                choices: [
+                    'วันมาฆบูชา วันวิสาขบูชา วันอาสาฬหบูชา และวันเข้าพรรษา',
+                    'วันลอยกระทง วันสงกรานต์ วันเด็ก และวันครู',
+                    'วันขึ้นปีใหม่ วันแม่ และวันพ่อ',
+                    'วันวาเลนไทน์ วันคริสต์มาส และวันตรุษจีน'
+                ],
+                answer: 'วันมาฆบูชา วันวิสาขบูชา วันอาสาฬหบูชา และวันเข้าพรรษา',
+                explanation: 'ทางราชการกำหนดวันหยุดราชการในวันมาฆบูชา วันวิสาขบูชา วันอาสาฬหบูชา และวันเข้าพรรษา เพื่อให้ชาวพุทธปฏิบัติศาสนกิจร่วมกัน'
+            },
+
+            // === หมวดที่ 2: สรุปพุทธประวัติ (8 ข้อ) ===
+            {
+                id: 7,
+                topicId: 'topic2',
+                question: 'ดินแดนชมพูทวีปในอดีต ปัจจุบันคือประเทศใด',
+                choices: [
+                    'ประเทศอินเดีย',
+                    'ประเทศไทย',
+                    'ประเทศจีน',
+                    'ประเทศซาอุดิอาระเบีย'
+                ],
+                answer: 'ประเทศอินเดีย',
+                explanation: 'ดินแดนชมพูทวีปในอดีต ปัจจุบันคือประเทศอินเดีย'
+            },
+            {
+                id: 8,
+                topicId: 'topic2',
+                question: 'เจ้าชายสิทธัตถะประสูติ ณ สถานที่ใด และในวันใด',
+                choices: [
+                    'ใต้ต้นสาละ สวนลุมพินี วันขึ้น 15 ค่ำ เดือน 6',
+                    'ใต้ต้นหว้าใหญ่ เมืองกบิลพัสดุ์ วันขึ้น 15 ค่ำ เดือน 8',
+                    'ริมฝั่งแม่น้ำอโนมา วันขึ้น 15 ค่ำ เดือน 3',
+                    'ป่าสาลวโนทยาน เมืองกุสินารา วันขึ้น 15 ค่ำ เดือน 6'
+                ],
+                answer: 'ใต้ต้นสาละ สวนลุมพินี วันขึ้น 15 ค่ำ เดือน 6',
+                explanation: 'พระนางสิริมหามายาประสูติพระโอรส ณ ใต้ต้นสาละ สวนลุมพินี เมื่อวันขึ้น 15 ค่ำ เดือน 6'
+            },
+            {
+                id: 9,
+                topicId: 'topic2',
+                question: 'พระนาม "สิทธัตถะ" ที่พราหมณ์ 108 คนร่วมกันขนานพระนามให้ มีความหมายว่าอย่างไร',
+                choices: [
+                    'ผู้สำเร็จตามความประสงค์',
+                    'บ่วง หรือเครื่องผูกมัด',
+                    'ผู้มีจิตใจเมตตา',
+                    'ผู้มีปัญญาเฉลียวฉลาด'
+                ],
+                answer: 'ผู้สำเร็จตามความประสงค์',
+                explanation: 'สิทธัตถะ แปลว่า "ผู้สำเร็จตามความประสงค์"'
+            },
+            {
+                id: 10,
+                topicId: 'topic2',
+                question: 'ในงานพิธีแรกนาขวัญ เจ้าชายสิทธัตถะประทับใต้ต้นหว้าใหญ่ ทอดพระเนตรเห็นสัตว์กินกันเป็นทอด ๆ แล้วพิจารณาเห็นสิ่งใด',
+                choices: [
+                    'ความเป็นจริงของชีวิต และความทุกข์ของสัตว์โลก',
+                    'ความสนุกสนานของธรรมชาติ',
+                    'วิธีฝึกขี่ม้าและยิงธนู',
+                    'ความสวยงามของพระราชวัง'
+                ],
+                answer: 'ความเป็นจริงของชีวิต และความทุกข์ของสัตว์โลก',
+                explanation: 'ทรงเห็นกิ้งก่ากินมด งูกินกิ้งก่า เหยี่ยวโฉบงู จึงพิจารณาเห็นความเป็นจริงของชีวิตและความทุกข์ จนจิตเป็นสมาธิขั้นปฐมฌาน'
+            },
+            {
+                id: 11,
+                topicId: 'topic2',
+                question: '"เทวทูตทั้ง 4" ที่เจ้าชายสิทธัตถะทอดพระเนตรเห็นเมื่อเสด็จออกนอกพระราชวัง ได้แก่ข้อใด',
+                choices: [
+                    'คนแก่ คนเจ็บ คนตาย และนักบวช',
+                    'คนรวย คนจน คนเก่ง และคนดี',
+                    'พ่อ แม่ พี่ และน้อง',
+                    'กิ้งก่า มด งู และเหยี่ยว'
+                ],
+                answer: 'คนแก่ คนเจ็บ คนตาย และนักบวช',
+                explanation: 'เทวทูตทั้ง 4 คือ คนแก่ คนเจ็บ คนตาย และนักบวชที่ดูสงบน่าเลื่อมใส'
+            },
+            {
+                id: 12,
+                topicId: 'topic2',
+                question: 'เจ้าชายสิทธัตถะเสด็จออกผนวชเมื่อพระชนมายุ 29 พรรษา เพื่อจุดประสงค์ใด',
+                choices: [
+                    'เพื่อหาทางหลุดพ้นจากความทุกข์',
+                    'เพื่อไปท่องเที่ยวชมเมืองต่าง ๆ',
+                    'เพื่อไปศึกษาวิชาการแพทย์เพิ่มเติม',
+                    'เพื่อไปปกครองเมืองเทวทหะ'
+                ],
+                answer: 'เพื่อหาทางหลุดพ้นจากความทุกข์',
+                explanation: 'พระองค์เห็นเทวทูตทั้ง 4 จึงตัดสินพระทัยออกผนวชเพื่อหาทางหลุดพ้นจากความทุกข์'
+            },
+            {
+                id: 13,
+                topicId: 'topic2',
+                question: 'เมื่อพระพุทธเจ้าตรัสรู้และแสดงปฐมเทศนาแก่ปัญจวัคคีย์ทั้ง 5 ทำให้ใครได้บวชเป็นพระสงฆ์รูปแรก',
+                choices: [
+                    'พระอัญญาโกณฑัญญะ',
+                    'พระราหุล',
+                    'อสิตดาบส',
+                    'นายฉันนะ'
+                ],
+                answer: 'พระอัญญาโกณฑัญญะ',
+                explanation: 'พระพุทธเจ้าแสดงธรรมครั้งแรกในวันขึ้น 15 ค่ำ เดือน 8 ณ ป่าอิสิปตนมฤคทายวัน ทำให้พระอัญญาโกณฑัญญะได้ดวงตาเห็นธรรมและบวชเป็นพระสงฆ์รูปแรก'
+            },
+            {
+                id: 14,
+                topicId: 'topic2',
+                question: 'พระพุทธเจ้าเสด็จดับขันธ์ปรินิพพานเมื่อพระชนมายุ 80 พรรษา ณ สถานที่ใด',
+                choices: [
+                    'ป่าสาลวโนทยาน เมืองกุสินารา',
+                    'สวนลุมพินี เมืองกบิลพัสดุ์',
+                    'ป่าอิสิปตนมฤคทายวัน',
+                    'ริมฝั่งแม่น้ำอโนมา'
+                ],
+                answer: 'ป่าสาลวโนทยาน เมืองกุสินารา',
+                explanation: 'พระพุทธเจ้าเสด็จดับขันธ์ปรินิพพานในวันขึ้น 15 ค่ำ เดือน 6 ณ ป่าสาลวโนทยาน เมืองกุสินารา'
+            },
+
+            // === หมวดที่ 3: ศาสนาต่าง ๆ (6 ข้อ) ===
+            {
+                id: 15,
+                topicId: 'topic3',
+                question: 'คัมภีร์ทางศาสนาของ "พระพุทธศาสนา" คือข้อใด',
+                choices: [
+                    'พระไตรปิฎก',
+                    'อัลกุรอาน',
+                    'ไบเบิล',
+                    'คัมภีร์พระเวท'
+                ],
+                answer: 'พระไตรปิฎก',
+                explanation: 'พระไตรปิฎก เป็นคัมภีร์ที่รวบรวมหลักธรรมคำสั่งสอนของพระพุทธเจ้า'
+            },
+            {
+                id: 16,
+                topicId: 'topic3',
+                question: 'ศาสนาอิสลามถือกำเนิดที่สถานที่ใด',
+                choices: [
+                    'เมืองเมกกะ ประเทศซาอุดิอาระเบีย',
+                    'ประเทศอินเดีย',
+                    'ดินแดนปาเลสไตน์',
+                    'ประเทศไทย'
+                ],
+                answer: 'เมืองเมกกะ ประเทศซาอุดิอาระเบีย',
+                explanation: 'ศาสนาอิสลามถือกำเนิดที่เมืองเมกกะ ประเทศซาอุดิอาระเบีย และเป็นศาสนาที่คนไทยนับถือมากเป็นอันดับสอง'
+            },
+            {
+                id: 17,
+                topicId: 'topic3',
+                question: 'ใครคือศาสดาและคัมภีร์ของ "ศาสนาอิสลาม"',
+                choices: [
+                    'ศาสดาคือ นบีมุฮัมมัด / คัมภีร์คือ อัลกุรอาน',
+                    'ศาสดาคือ พระเยซู / คัมภีร์คือ ไบเบิล',
+                    'ศาสดาคือ พระพุทธเจ้า / คัมภีร์คือ พระไตรปิฎก',
+                    'ไม่มีศาสดา / คัมภีร์คือ คัมภีร์พระเวท'
+                ],
+                answer: 'ศาสดาคือ นบีมุฮัมมัด / คัมภีร์คือ อัลกุรอาน',
+                explanation: 'ศาสนาอิสลามมีนบีมุฮัมมัดเป็นศาสดา และมีคัมภีร์อัลกุรอานเป็นพระวจนะขององค์อัลเลาะห์'
+            },
+            {
+                id: 18,
+                topicId: 'topic3',
+                question: 'ศาสดาและคัมภีร์ของ "ศาสนาคริสต์" ซึ่งถือกำเนิดที่ดินแดนปาเลสไตน์ คือข้อใด',
+                choices: [
+                    'ศาสดาคือ พระเยซู / คัมภีร์คือ ไบเบิล',
+                    'ศาสดาคือ นบีมุฮัมมัด / คัมภีร์คือ อัลกุรอาน',
+                    'ศาสดาคือ พระพุทธเจ้า / คัมภีร์คือ พระไตรปิฎก',
+                    'ศาสดาคือ พระพรหม / คัมภีร์คือ พระเวท'
+                ],
+                answer: 'ศาสดาคือ พระเยซู / คัมภีร์คือ ไบเบิล',
+                explanation: 'ศาสนาคริสต์ถือกำเนิดในดินแดนปาเลสไตน์ มีพระเยซูเป็นศาสดา และมีคัมภีร์ไบเบิลเป็นคัมภีร์ศักดิ์สิทธิ์'
+            },
+            {
+                id: 19,
+                topicId: 'topic3',
+                question: 'ศาสนาใดมีความเก่าแก่ที่สุดในโลก "ไม่มีศาสดา" และมีคัมภีร์สูงสุดคือคัมภีร์พระเวท',
+                choices: [
+                    'ศาสนาพราหมณ์-ฮินดู',
+                    'พระพุทธศาสนา',
+                    'ศาสนาอิสลาม',
+                    'ศาสนาคริสต์'
+                ],
+                answer: 'ศาสนาพราหมณ์-ฮินดู',
+                explanation: 'ศาสนาพราหมณ์-ฮินดู เป็นศาสนาที่เก่าแก่ที่สุดในโลก ถือกำเนิดในประเทศอินเดีย ไม่มีศาสดา และมีคัมภีร์พระเวทเป็นคัมภีร์สูงสุด'
+            },
+            {
+                id: 20,
+                topicId: 'topic3',
+                question: 'เทพเจ้าสูงสุด 3 องค์ หรือ "ตรีมูรติ" ในศาสนาพราหมณ์-ฮินดู ได้แก่ข้อใด',
+                choices: [
+                    'พระพรหม พระนารายณ์ (พระวิษณุ) และพระศิวะ',
+                    'พระพุทธ พระธรรม และพระสงฆ์',
+                    'พระเยซู นบีมุฮัมมัด และพระพุทธเจ้า',
+                    'พระเจ้าสุทโธทนะ อสิตดาบส และครูวิศวามิตร'
+                ],
+                answer: 'พระพรหม พระนารายณ์ (พระวิษณุ) และพระศิวะ',
+                explanation: 'ตรีมูรติประกอบด้วย 1. พระพรหม (ผู้สร้าง) 2. พระนารายณ์หรือพระวิษณุ (ผู้คุ้มครอง) 3. พระศิวะ (ผู้ทำลาย)'
+            },
+
+            // === หมวดที่ 4: การสวดมนต์ไหว้พระและแผ่เมตตา (5 ข้อ) ===
+            {
+                id: 21,
+                topicId: 'topic4',
+                question: 'ประโยชน์สำคัญของการสวดมนต์ไหว้พระและแผ่เมตตาคือข้อใด',
+                choices: [
+                    'ช่วยทำให้จิตใจสงบและมีสมาธิ',
+                    'ช่วยทำให้วิ่งได้เร็วขึ้น',
+                    'ช่วยทำให้ได้ของเล่นชิ้นใหม่',
+                    'ช่วยทำให้ไม่ต้องทำการบ้าน'
+                ],
+                answer: 'ช่วยทำให้จิตใจสงบและมีสมาธิ',
+                explanation: 'การสวดมนต์ไหว้พระเป็นการช่วยทำให้จิตใจสงบ เมื่อจิตสงบก็จะทำให้มีสมาธิ'
+            },
+            {
+                id: 22,
+                topicId: 'topic4',
+                question: 'ขั้นตอนที่ 1 ของการสวดมนต์ไหว้พระและแผ่เมตตา ควรปฏิบัติอย่างไร',
+                choices: [
+                    'นั่งคุกเข่า ประนมมือ ตั้งจิตให้สงบ',
+                    'กราบพระรัตนตรัยแบบเบญจางคประดิษฐ์ 3 ครั้ง',
+                    'นั่งขัดสมาธิ หลับตา แล้วแผ่เมตตา',
+                    'ยืนตรงแล้วร้องเพลงชาติ'
+                ],
+                answer: 'นั่งคุกเข่า ประนมมือ ตั้งจิตให้สงบ',
+                explanation: 'ขั้นตอนที่ 1 คือ นั่งคุกเข่า ประนมมือ ตั้งจิตให้สงบ แล้วจึงสวดบทสรรเสริญคุณพระรัตนตรัยในขั้นตอนที่ 2'
+            },
+            {
+                id: 23,
+                topicId: 'topic4',
+                question: 'ในขั้นตอนที่ 3 เมื่อสวดมนต์จบแล้ว ก่อนจะแผ่เมตตา ควรนั่งในท่าใด',
+                choices: [
+                    'นั่งขัดสมาธิ มือวางไว้บนตัก หลับตา ตั้งจิตใจให้สงบ',
+                    'นอนหลับตาบนที่นอน',
+                    'นั่งไขว่ห้างแล้วเปิดตาไว้',
+                    'ยืนประนมมือแล้วเดินไปมา'
+                ],
+                answer: 'นั่งขัดสมาธิ มือวางไว้บนตัก หลับตา ตั้งจิตใจให้สงบ',
+                explanation: 'ขั้นตอนที่ 3 เมื่อสวดมนต์จบแล้ว ให้นั่งขัดสมาธิ มือวางไว้บนตัก หลับตา ตั้งจิตใจให้สงบ และเตรียมแผ่เมตตา'
+            },
+            {
+                id: 24,
+                topicId: 'topic4',
+                question: 'บทแผ่เมตตาคำว่า "สัพเพ สัตตา" แปลว่าอะไร',
+                choices: [
+                    'สัตว์ทั้งหลาย ที่เป็นเพื่อนทุกข์ เกิดแก่เจ็บตาย ด้วยกันทั้งหมดทั้งสิ้น',
+                    'อย่าได้มีเวรต่อกันและกันเลย',
+                    'อย่าได้มีความทุกข์กายทุกข์ใจเลย',
+                    'รักษาตนให้พ้นจากทุกข์ภัยทั้งสิ้นเถิด'
+                ],
+                answer: 'สัตว์ทั้งหลาย ที่เป็นเพื่อนทุกข์ เกิดแก่เจ็บตาย ด้วยกันทั้งหมดทั้งสิ้น',
+                explanation: 'สัพเพ สัตตา แปลว่า สัตว์ทั้งหลาย ที่เป็นเพื่อนทุกข์ เกิดแก่เจ็บตาย ด้วยกันทั้งหมดทั้งสิ้น'
+            },
+            {
+                id: 25,
+                topicId: 'topic4',
+                question: 'เมื่อแผ่เมตตาจบแล้ว (ขั้นตอนที่ 4 และ 5) ควรปฏิบัติอย่างไรจึงจะเสร็จพิธีสวดมนต์',
+                choices: [
+                    'ระลึกถึงพระคุณบิดามารดา ครูอาจารย์ กราบ 1 ครั้ง แล้วกราบพระรัตนตรัยแบบเบญจางคประดิษฐ์ 3 ครั้ง',
+                    'ลุกขึ้นเดินออกจากห้องทันทีโดยไม่ต้องกราบ',
+                    'กราบพระรัตนตรัยเพียง 1 ครั้งแล้วจบพิธี',
+                    'ปรบมือ 3 ครั้งแล้วเข้านอนทันที'
+                ],
+                answer: 'ระลึกถึงพระคุณบิดามารดา ครูอาจารย์ กราบ 1 ครั้ง แล้วกราบพระรัตนตรัยแบบเบญจางคประดิษฐ์ 3 ครั้ง',
+                explanation: 'ขั้นตอนที่ 4 ระลึกถึงพระคุณบิดามารดา ครูอาจารย์ ผู้มีพระคุณ แล้วกราบ 1 ครั้ง และขั้นตอนที่ 5 กราบพระรัตนตรัยแบบเบญจางคประดิษฐ์ 3 ครั้ง'
+            },
+
+            // === หมวดที่ 5: การทำบุญตักบาตร (5 ข้อ) ===
+            {
+                id: 26,
+                topicId: 'topic5',
+                question: 'ก่อนจะตักบาตร เราควรปฏิบัติสิ่งใดเพื่อเป็นการแสดงความเคารพต่อพระภิกษุสามเณร',
+                choices: [
+                    'ถอดรองเท้าก่อนตักบาตร',
+                    'สวมหมวกและแว่นตากันแดด',
+                    'เปิดเพลงฟังไปด้วยขณะรอพระ',
+                    'วิ่งไปดักหน้าพระภิกษุสามเณร'
+                ],
+                answer: 'ถอดรองเท้าก่อนตักบาตร',
+                explanation: 'เราควรถอดรองเท้าก่อนจะตักบาตร เพื่อเป็นการแสดงความเคารพต่อพระภิกษุสามเณร'
+            },
+            {
+                id: 27,
+                topicId: 'topic5',
+                question: 'ก่อนตักบาตร เมื่อเราถือขันข้าวด้วยมือทั้งสอง นั่งลง แล้วยกขันข้าวขึ้นหน้าผาก เป็นการทำสิ่งใด',
+                choices: [
+                    'ตั้งจิตอธิษฐานก่อนตักบาตร',
+                    'กรวดน้ำอุทิศส่วนกุศล',
+                    'สวดมนต์ก่อนนอน',
+                    'ถวายดอกไม้ธูปเทียน'
+                ],
+                answer: 'ตั้งจิตอธิษฐานก่อนตักบาตร',
+                explanation: 'ก่อนตักบาตรควรนั่งลงยกขันข้าวขึ้นหน้าผากเพื่อตั้งจิตอธิษฐานว่า "ด้วยอำนาจบุญกุศลนี้ขอให้ข้าพเจ้าถึงซึ่งนิพพานเทอญ"'
+            },
+            {
+                id: 28,
+                topicId: 'topic5',
+                question: 'ข้อใดเป็นพฤติกรรมที่ "ไม่ควรทำ" ขณะกำลังทำบุญตักบาตร',
+                choices: [
+                    'เคาะทัพพีกับขอบบาตรแรง ๆ หรือชวนพระสนทนาขณะรับบาตร',
+                    'เตรียมอาหารคาวหวานที่สะอาดและดีเพื่อนำมาตักบาตร',
+                    'บรรจงตักข้าวใส่บาตรอย่างระมัดระวังไม่ให้ข้าวหกหล่น',
+                    'ยกมือไหว้ด้วยความเคารพเมื่อตักบาตรเสร็จ'
+                ],
+                answer: 'เคาะทัพพีกับขอบบาตรแรง ๆ หรือชวนพระสนทนาขณะรับบาตร',
+                explanation: 'ขณะตักบาตรไม่ควรเคาะทัพพีกับขอบบาตร และไม่ควรชวนพระภิกษุสามเณรสนทนา'
+            },
+            {
+                id: 29,
+                topicId: 'topic5',
+                question: 'ในการถวายดอกไม้ ธูปเทียน หากเป็น "ผู้หญิง" ควรปฏิบัติอย่างไร',
+                choices: [
+                    'วางดอกไม้ ธูปเทียนไว้บนฝาบาตร แล้วจึงยกมือไหว้',
+                    'ส่งดอกไม้ ธูปเทียนใส่มือพระภิกษุโดยตรง',
+                    'โยนดอกไม้ ธูปเทียนลงไปในบาตร',
+                    'วางดอกไม้ ธูปเทียนไว้บนพื้นดิน'
+                ],
+                answer: 'วางดอกไม้ ธูปเทียนไว้บนฝาบาตร แล้วจึงยกมือไหว้',
+                explanation: 'สำหรับดอกไม้ ธูปเทียน หากเป็นผู้หญิงให้วางไว้บนฝาบาตร ส่วนผู้ชายให้ถวายกับมือพระภิกษุสามเณร แล้วจึงยกมือไหว้'
+            },
+            {
+                id: 30,
+                topicId: 'topic5',
+                question: 'หลังจากตักบาตรเสร็จแล้ว เราควรทำสิ่งใดเพื่ออุทิศส่วนกุศลให้ญาติผู้ล่วงลับ และบุญจากการตักบาตรเรียกว่าอะไร',
+                choices: [
+                    'กรวดน้ำอุทิศส่วนกุศล / เรียกว่า "ทานมัย"',
+                    'ถอดรองเท้า / เรียกว่า "ศีลมัย"',
+                    'ตั้งจิตอธิษฐาน / เรียกว่า "ภาวนามัย"',
+                    'จัดเตรียมอาหาร / เรียกว่า "เวียนเทียน"'
+                ],
+                answer: 'กรวดน้ำอุทิศส่วนกุศล / เรียกว่า "ทานมัย"',
+                explanation: 'หลังตักบาตรควรกรวดน้ำอุทิศส่วนกุศลให้ผู้ล่วงลับ และการทำบุญตักบาตรจัดเป็น "ทานมัย" แปลว่า บุญที่สำเร็จด้วยการบริจาคทาน'
+            }
+        ];
+
+        /* =====================================================================
+           2. ข้อมูลเกม: ร้านค้า เหรียญรางวัล มินิเกม
+           ===================================================================== */
+        const SHOP_ITEMS = [
+            { id: 'bow',     name: 'โบว์ชมพู',        emoji: '🎀', cost: 8,  slot: 'ear',  pos: { x: 96, y: 38, s: 24 } },
+            { id: 'flower',  name: 'ดอกไม้ทัดหู',      emoji: '🌸', cost: 12, slot: 'ear',  pos: { x: 24, y: 38, s: 24 } },
+            { id: 'star',    name: 'ดาวนำโชค',        emoji: '⭐', cost: 15, slot: 'side', pos: { x: 104, y: 108, s: 22 } },
+            { id: 'glasses', name: 'แว่นตาเท่ ๆ',      emoji: '🕶️', cost: 20, slot: 'face', pos: { x: 60, y: 78, s: 38 } },
+            { id: 'tophat',  name: 'หมวกนักมายากล',    emoji: '🎩', cost: 25, slot: 'head', pos: { x: 60, y: 34, s: 34 } },
+            { id: 'gradcap', name: 'หมวกบัณฑิตน้อย',   emoji: '🎓', cost: 35, slot: 'head', pos: { x: 60, y: 34, s: 34 } },
+            { id: 'crown',   name: 'มงกุฎราชาแมว',     emoji: '👑', cost: 50, slot: 'head', pos: { x: 60, y: 32, s: 30 } },
+            { id: 'heart',   name: 'หัวใจพองโต',       emoji: '💖', cost: 10, slot: 'side', pos: { x: 16, y: 108, s: 20 } },
+            { id: 'trophy',  name: 'ถ้วยแชมป์',        emoji: '🏆', cost: 80, slot: 'side', pos: { x: 104, y: 108, s: 24 } }
+        ];
+
+        const BADGES = [
+            { id: 'first',    icon: '🐣', name: 'ก้าวแรก',          desc: 'เล่นด่านใดก็ได้จนจบ 1 ครั้ง' },
+            { id: 'combo5',   icon: '🔥', name: 'คอมโบไฟลุก',       desc: 'ตอบถูกติดกัน 5 ข้อ' },
+            { id: 'perfect',  icon: '💯', name: 'เต็มร้อย',          desc: 'ได้คะแนนเต็มในด่านใดก็ได้' },
+            { id: 'nohurt',   icon: '🛡️', name: 'หัวใจเหล็ก',        desc: 'จบด่านโดยหัวใจไม่ลดเลย' },
+            { id: 'explorer', icon: '🧭', name: 'นักผจญภัย',         desc: 'ผ่านครบทั้ง 5 ด่าน' },
+            { id: 'sage',     icon: '🏆', name: 'ปราชญ์น้อย',        desc: 'ได้ 3 ดาวครบทุกด่าน (รวมด่านบอส)' },
+            { id: 'boss',     icon: '🐉', name: 'พิชิตด่านบอส',      desc: 'ผ่านด่านบอสรวมทุกหมวด' },
+            { id: 'matcher',  icon: '🧩', name: 'นักจับคู่',          desc: 'เล่นเกมจับคู่จนจบ' },
+            { id: 'orderer',  icon: '🪜', name: 'นักเรียงลำดับ',      desc: 'เล่นเกมเรียงลำดับครบทั้ง 3 เรื่อง' },
+            { id: 'rich',     icon: '💰', name: 'เศรษฐีปลาทู',       desc: 'สะสมปลาทูได้ครบ 100 ตัว' }
+        ];
+
+        const MATCH_ROUNDS = [
+            { title: 'จับคู่ ศาสนา ↔ คัมภีร์', pairs: [
+                ['พระพุทธศาสนา', 'พระไตรปิฎก'], ['ศาสนาอิสลาม', 'อัลกุรอาน'],
+                ['ศาสนาคริสต์', 'ไบเบิล'], ['ศาสนาพราหมณ์-ฮินดู', 'คัมภีร์พระเวท']
+            ] },
+            { title: 'จับคู่ ศาสนา ↔ ศาสดา', pairs: [
+                ['พระพุทธศาสนา', 'พระพุทธเจ้า'], ['ศาสนาอิสลาม', 'นบีมุฮัมมัด'],
+                ['ศาสนาคริสต์', 'พระเยซู'], ['ศาสนาพราหมณ์-ฮินดู', 'ไม่มีศาสดา']
+            ] },
+            { title: 'จับคู่ เทพเจ้าตรีมูรติ ↔ หน้าที่', pairs: [
+                ['พระพรหม', 'ผู้สร้าง'], ['พระนารายณ์ (พระวิษณุ)', 'ผู้คุ้มครอง'], ['พระศิวะ', 'ผู้ทำลาย']
+            ] },
+            { title: 'จับคู่ คำ ↔ ความหมาย (พุทธประวัติ)', pairs: [
+                ['สิทธัตถะ', 'ผู้สำเร็จตามความประสงค์'], ['ชมพูทวีป', 'ประเทศอินเดียในปัจจุบัน'],
+                ['สวนลุมพินี', 'สถานที่ประสูติ'], ['เมืองกุสินารา', 'สถานที่ปรินิพพาน'],
+                ['พระอัญญาโกณฑัญญะ', 'พระสงฆ์รูปแรก']
+            ] }
+        ];
+        const MATCH_COLORS = [
+            { bg: '#D1FAE5', border: '#10B981' }, { bg: '#E0F2FE', border: '#0EA5E9' },
+            { bg: '#FCE7F3', border: '#EC4899' }, { bg: '#EDE9FE', border: '#8B5CF6' }, { bg: '#FEF3C7', border: '#F59E0B' }
+        ];
+
+        const ORDER_SETS = [
+            { icon: '🪷', short: 'เรียงพุทธประวัติ', title: 'เรียงลำดับเหตุการณ์ในพุทธประวัติ', items: [
+                'ประสูติใต้ต้นสาละ ที่สวนลุมพินี',
+                'ประทับใต้ต้นหว้าในพิธีแรกนาขวัญ',
+                'ทอดพระเนตรเห็นเทวทูตทั้ง 4',
+                'เสด็จออกผนวชเมื่อพระชนมายุ 29 พรรษา',
+                'ตรัสรู้เป็นพระพุทธเจ้า',
+                'แสดงปฐมเทศนาแก่ปัญจวัคคีย์',
+                'ดับขันธ์ปรินิพพาน ที่เมืองกุสินารา'
+            ] },
+            { icon: '🙏', short: 'เรียงขั้นตอนสวดมนต์', title: 'เรียงขั้นตอนการสวดมนต์ไหว้พระและแผ่เมตตา', items: [
+                'นั่งคุกเข่า ประนมมือ ตั้งจิตให้สงบ',
+                'สวดบทสรรเสริญคุณพระรัตนตรัย',
+                'นั่งขัดสมาธิ หลับตา แล้วแผ่เมตตา',
+                'ระลึกถึงพระคุณบิดามารดา ครูอาจารย์ แล้วกราบ 1 ครั้ง',
+                'กราบพระรัตนตรัยแบบเบญจางคประดิษฐ์ 3 ครั้ง'
+            ] },
+            { icon: '🍚', short: 'เรียงขั้นตอนตักบาตร', title: 'เรียงขั้นตอนการทำบุญตักบาตร', items: [
+                'เตรียมอาหารที่สะอาดและดี',
+                'ถอดรองเท้า',
+                'ยกขันข้าวขึ้นหน้าผาก ตั้งจิตอธิษฐาน',
+                'ตักบาตรอย่างระมัดระวัง',
+                'ยกมือไหว้ด้วยความเคารพ',
+                'กรวดน้ำอุทิศส่วนกุศล'
+            ] }
+        ];
+
+        const BOSS_STAGE = { id: 'boss', title: 'ด่านบอส: รวมทุกหมวด', icon: '🐉', count: 15 };
+        const MAX_HEARTS = 3;
+        const REVIVE_COST = 5;
+        const FISH_PER_LEVEL = 20;
+        const LEVEL_TITLES = ['ลูกแมวน้อย', 'แมวขยัน', 'แมวนักเรียน', 'แมวนักสำรวจ', 'แมวนักปราชญ์', 'ราชาแมวผู้รอบรู้'];
+
+        /* =====================================================================
+           3. บันทึกความก้าวหน้า (localStorage)
+           ===================================================================== */
+        const SAVE_KEY = 'p2-social-unit6-catquest-v1';
+        const DEFAULT_SAVE = () => ({
+            fish: 0, totalEarned: 0, best: {}, owned: [], equipped: {}, badges: [],
+            ordersDone: [], unlockAll: false, settings: { shuffle: true, sound: true }
+        });
+        let save = loadSave();
+
+        function loadSave() {
+            try {
+                const raw = localStorage.getItem(SAVE_KEY);
+                if (raw) return Object.assign(DEFAULT_SAVE(), JSON.parse(raw));
+            } catch (e) {}
+            return DEFAULT_SAVE();
+        }
+        function persist() {
+            try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {}
+        }
+        function saveSettings() {
+            save.settings = {
+                shuffle: document.getElementById('toggle-shuffle').checked,
+                sound: document.getElementById('toggle-sound').checked
+            };
+            persist();
+            sfx('tap');
+        }
+        function levelInfo(total) {
+            const level = Math.floor(total / FISH_PER_LEVEL) + 1;
+            const into = total % FISH_PER_LEVEL;
+            return { level, into, title: LEVEL_TITLES[Math.min(level - 1, LEVEL_TITLES.length - 1)] };
+        }
+        // เพิ่มปลาทูเข้ากระปุก คืนค่าเลเวลใหม่ถ้าเลเวลอัป
+        function addFish(n) {
+            const before = levelInfo(save.totalEarned).level;
+            save.fish += n;
+            save.totalEarned += n;
+            persist();
+            if (save.totalEarned >= 100) award('rich');
+            const after = levelInfo(save.totalEarned);
+            return after.level > before ? after : null;
+        }
+
+        /* =====================================================================
+           4. ระบบเสียง (Web Audio API)
+           ===================================================================== */
+        let audioCtx = null;
+        function getAudioContext() {
+            if (!audioCtx) {
+                const C = window.AudioContext || window.webkitAudioContext;
+                if (C) audioCtx = new C();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        }
+        function isSoundEnabled() { return document.getElementById('toggle-sound').checked; }
+        function tone(freq, t0, dur, type = 'sine', vol = 0.15, freqEnd = null) {
+            const ctx = getAudioContext();
+            if (!ctx) return;
+            const s = ctx.currentTime + t0;
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = type;
+            o.frequency.setValueAtTime(freq, s);
+            if (freqEnd) o.frequency.linearRampToValueAtTime(freqEnd, s + dur);
+            g.gain.setValueAtTime(vol, s);
+            g.gain.exponentialRampToValueAtTime(0.001, s + dur);
+            o.connect(g); g.connect(ctx.destination);
+            o.start(s); o.stop(s + dur + 0.02);
+        }
+        function sfx(name) {
+            if (!isSoundEnabled()) return;
+            try {
+                switch (name) {
+                    case 'correct': tone(523.25, 0, .22); tone(659.25, .1, .2); tone(783.99, .2, .3, 'sine', .18); break;
+                    case 'wrong':   tone(280, 0, .3, 'triangle', .14, 200); break;
+                    case 'combo':   [659.25, 783.99, 987.77, 1318.5].forEach((f, i) => tone(f, .25 + i * .07, .18, 'square', .05)); break;
+                    case 'star':    tone(1046.5, 0, .25, 'triangle', .15); tone(1568, .06, .25, 'sine', .08); break;
+                    case 'finish':  [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * .11, .35)); break;
+                    case 'buy':     tone(988, 0, .1, 'square', .07); tone(1319, .08, .25, 'square', .07); break;
+                    case 'meow':    tone(620, 0, .14, 'triangle', .12, 900); tone(900, .14, .26, 'triangle', .12, 520); break;
+                    case 'levelup': [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568].forEach((f, i) => tone(f, i * .08, .3, 'triangle', .12)); break;
+                    case 'tap':     tone(660, 0, .06, 'sine', .08); break;
+                    case 'magic':   [1200, 1500, 1800, 2200].forEach((f, i) => tone(f, i * .05, .15, 'sine', .07)); break;
+                    case 'heart':   tone(330, 0, .18, 'sine', .14, 220); tone(220, .18, .3, 'sine', .12, 160); break;
+                    case 'unlock':  [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * .09, .25, 'triangle', .12)); break;
+                    case 'gameover': [392, 349.23, 311.13, 261.63].forEach((f, i) => tone(f, i * .18, .3, 'triangle', .12)); break;
+                }
+            } catch (e) {}
+        }
+
+        /* =====================================================================
+           5. เอฟเฟกต์ (พลุกระดาษ ปลาบิน ข้อความลอย ข้อความแจ้งเตือน)
+           ===================================================================== */
+        const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const fx = { canvas: null, ctx: null, parts: [], running: false };
+        function fxInit() {
+            fx.canvas = document.getElementById('fx-canvas');
+            fx.ctx = fx.canvas.getContext('2d');
+            const resize = () => {
+                const d = window.devicePixelRatio || 1;
+                fx.canvas.width = innerWidth * d; fx.canvas.height = innerHeight * d;
+                fx.canvas.style.width = innerWidth + 'px'; fx.canvas.style.height = innerHeight + 'px';
+                fx.ctx.setTransform(d, 0, 0, d, 0, 0);
+            };
+            resize();
+            window.addEventListener('resize', resize);
+        }
+        function burst(x, y, n = 30, opts = {}) {
+            if (REDUCED || !fx.ctx) return;
+            const colors = ['#F59E0B', '#F97316', '#F43F5E', '#10B981', '#0EA5E9', '#A855F7', '#FDE047'];
+            for (let i = 0; i < n; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const sp = (opts.speed || 6) * (0.4 + Math.random());
+                fx.parts.push({
+                    x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (opts.lift ?? 3),
+                    g: 0.18, life: 0, max: 60 + Math.random() * 50, rot: Math.random() * 6, vr: (Math.random() - .5) * .3,
+                    size: 6 + Math.random() * 6, color: colors[i % colors.length],
+                    emoji: opts.emojis && Math.random() < 0.45 ? opts.emojis[Math.floor(Math.random() * opts.emojis.length)] : null
+                });
+            }
+            if (!fx.running) { fx.running = true; requestAnimationFrame(fxLoop); }
+        }
+        function burstAt(el, n, opts) {
+            if (!el) return;
+            const r = el.getBoundingClientRect();
+            burst(r.left + r.width / 2, r.top + r.height / 2, n, opts);
+        }
+        function rain(n = 80) {
+            for (let i = 0; i < n; i++) {
+                setTimeout(() => burst(Math.random() * innerWidth, -20, 1, { speed: 1.5, lift: -2, emojis: ['🐟', '⭐', '🌸', '🎉', '🐾'] }), i * 25);
+            }
+        }
+        function fxClear() { fx.parts = []; }
+        function fxLoop(now) {
+            const c = fx.ctx;
+            // คิดตามเวลาจริง เครื่องช้าพลุก็จะไม่ค้างบนจอ
+            const dt = fx.last ? Math.min(30, (now - fx.last) / 16.7) : 1;
+            fx.last = now;
+            c.clearRect(0, 0, innerWidth, innerHeight);
+            fx.parts = fx.parts.filter(p => p.life < p.max && p.y < innerHeight + 40);
+            for (const p of fx.parts) {
+                p.life += dt; p.vy += p.g * dt; p.vx *= Math.pow(0.99, dt); p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+                c.save();
+                c.globalAlpha = Math.max(0, Math.min(1, (p.max - p.life) / 20));
+                c.translate(p.x, p.y); c.rotate(p.rot);
+                if (p.emoji) {
+                    c.font = `${p.size * 2.6}px serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+                    c.fillText(p.emoji, 0, 0);
+                } else {
+                    c.fillStyle = p.color; c.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+                }
+                c.restore();
+            }
+            if (fx.parts.length) requestAnimationFrame(fxLoop);
+            else { fx.running = false; fx.last = 0; c.clearRect(0, 0, innerWidth, innerHeight); }
+        }
+        function retrigger(el, cls) {
+            if (!el) return;
+            el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+        }
+        // ปลาทูบินจากปุ่มคำตอบไปที่ตัวนับ
+        function flyFish(fromEl, count) {
+            const target = document.getElementById('fish-chip');
+            if (REDUCED || !fromEl || !target) { retrigger(target, 'animate-bump'); return; }
+            const a = fromEl.getBoundingClientRect(), b = target.getBoundingClientRect();
+            for (let i = 0; i < count; i++) {
+                const f = document.createElement('div');
+                f.className = 'fly-fish';
+                f.textContent = '🐟';
+                const sx = a.left + a.width * 0.7 + i * 22, sy = a.top + a.height / 2 - 16;
+                f.style.left = sx + 'px'; f.style.top = sy + 'px';
+                f.style.transitionDelay = (i * 0.12) + 's';
+                document.body.appendChild(f);
+                requestAnimationFrame(() => requestAnimationFrame(() => {
+                    f.style.transform = `translate(${b.left + b.width / 2 - sx - 14}px, ${b.top + b.height / 2 - sy - 14}px) scale(.6) rotate(360deg)`;
+                    f.style.opacity = '0.4';
+                }));
+                setTimeout(() => { f.remove(); retrigger(target, 'animate-bump'); }, 760 + i * 120);
+            }
+        }
+        function floatText(el, text, color = '#EA580C') {
+            if (!el) return;
+            const r = el.getBoundingClientRect();
+            const t = document.createElement('div');
+            t.className = 'float-text text-xl sm:text-2xl';
+            t.style.color = color;
+            t.style.left = (r.left + r.width / 2 - 40) + 'px';
+            t.style.top = (r.top - 10) + 'px';
+            t.textContent = text;
+            document.body.appendChild(t);
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+                t.style.transform = 'translateY(-50px) scale(1.15)'; t.style.opacity = '0';
+            }));
+            setTimeout(() => t.remove(), 1000);
+        }
+        function toast(html, cls = 'bg-white border-amber-300') {
+            const area = document.getElementById('toast-area');
+            const t = document.createElement('div');
+            t.className = `toast ${cls} border-2 rounded-2xl shadow-lg px-4 py-3 text-sm sm:text-base font-semibold text-slate-800 flex items-center gap-3 w-full`;
+            t.innerHTML = html;
+            area.appendChild(t);
+            setTimeout(() => { t.classList.add('toast-out'); setTimeout(() => t.remove(), 400); }, 3400);
+        }
+        function animateCount(el, to, ms = 900) {
+            const start = performance.now();
+            const step = now => {
+                const p = Math.min(1, (now - start) / ms);
+                el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
+                if (p < 1) requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+        }
+
+        /* =====================================================================
+           6. เหรียญรางวัล (Badges)
+           ===================================================================== */
+        let pendingBadges = [];
+        function award(id) {
+            if (save.badges.includes(id)) return;
+            save.badges.push(id);
+            persist();
+            pendingBadges.push(id);
+        }
+        function flushBadges(delay = 300) {
+            const list = pendingBadges.splice(0);
+            list.forEach((id, i) => {
+                const b = BADGES.find(x => x.id === id);
+                setTimeout(() => {
+                    toast(`<span class="text-3xl">${b.icon}</span><div><div class="text-amber-700 text-xs">🎉 ได้เหรียญรางวัลใหม่!</div><div>${b.name}</div><div class="text-xs font-normal text-slate-500">${b.desc}</div></div>`, 'bg-amber-50 border-amber-300');
+                    sfx('star');
+                }, delay + i * 900);
+            });
+        }
+
+        /* =====================================================================
+           7. น้องแมว SVG (เปลี่ยนอารมณ์และใส่เครื่องแต่งตัวได้)
+           ===================================================================== */
+        function catSVG(mood = 'happy', equipped = save.equipped) {
+            const eyes = {
+                happy: '<circle cx="44" cy="64" r="6" fill="#1E293B"/><circle cx="42" cy="62" r="2.2" fill="#fff"/><circle cx="76" cy="64" r="6" fill="#1E293B"/><circle cx="74" cy="62" r="2.2" fill="#fff"/>',
+                joy:   '<path d="M37,66 Q44,57 51,66 M69,66 Q76,57 83,66" fill="none" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>',
+                sad:   '<circle cx="44" cy="66" r="5" fill="#1E293B"/><circle cx="42.5" cy="64.5" r="1.8" fill="#fff"/><circle cx="76" cy="66" r="5" fill="#1E293B"/><circle cx="74.5" cy="64.5" r="1.8" fill="#fff"/><path d="M35,58 L50,53 M85,58 L70,53" stroke="#9A3412" stroke-width="3" stroke-linecap="round"/><path d="M84,71 q3,6 0,9 q-3,-3 0,-9" fill="#7DD3FC"/>',
+                wow:   '<circle cx="44" cy="63" r="7.5" fill="#1E293B"/><circle cx="41.5" cy="60.5" r="2.8" fill="#fff"/><circle cx="76" cy="63" r="7.5" fill="#1E293B"/><circle cx="73.5" cy="60.5" r="2.8" fill="#fff"/>'
+            };
+            const mouths = {
+                happy: '<path d="M52,80 Q56,85 60,79 Q64,85 68,80" fill="none" stroke="#9A3412" stroke-width="2.8" stroke-linecap="round"/>',
+                joy:   '<path d="M51,80 Q60,95 69,80 Z" fill="#FB7185" stroke="#9A3412" stroke-width="2.5" stroke-linejoin="round"/>',
+                sad:   '<path d="M53,86 Q60,80 67,86" fill="none" stroke="#9A3412" stroke-width="2.8" stroke-linecap="round"/>',
+                wow:   '<ellipse cx="60" cy="85" rx="4.5" ry="5.5" fill="#9A3412"/>'
+            };
+            const order = ['side', 'ear', 'face', 'head'];
+            const acc = order.map(slot => {
+                const it = SHOP_ITEMS.find(i => i.id === (equipped || {})[slot]);
+                if (!it) return '';
+                return `<text x="${it.pos.x}" y="${it.pos.y}" font-size="${it.pos.s}" text-anchor="middle">${it.emoji}</text>`;
+            }).join('');
+            return `<svg viewBox="0 0 120 120" class="w-full h-full" overflow="visible" aria-hidden="true">
+                <polygon points="24,52 18,16 50,34" fill="#FDBA74" stroke="#9A3412" stroke-width="3.5" stroke-linejoin="round"/>
+                <polygon points="27,44 24,25 43,35" fill="#FDA4AF"/>
+                <polygon points="96,52 102,16 70,34" fill="#FDBA74" stroke="#9A3412" stroke-width="3.5" stroke-linejoin="round"/>
+                <polygon points="93,44 96,25 77,35" fill="#FDA4AF"/>
+                <ellipse cx="60" cy="68" rx="40" ry="34" fill="#FED7AA" stroke="#9A3412" stroke-width="3.5"/>
+                <path d="M54,36 L54,46 M60,34 L60,48 M66,36 L66,46" stroke="#EA580C" stroke-width="3.5" stroke-linecap="round"/>
+                ${eyes[mood] || eyes.happy}
+                <ellipse cx="33" cy="74" rx="6" ry="3.5" fill="#FDA4AF" opacity="0.8"/>
+                <ellipse cx="87" cy="74" rx="6" ry="3.5" fill="#FDA4AF" opacity="0.8"/>
+                <polygon points="56,72 64,72 60,77" fill="#FB7185"/>
+                ${mouths[mood] || mouths.happy}
+                <path d="M16,68 L30,70 M15,76 L29,76 M90,70 L104,68 M91,76 L105,76" stroke="#9A3412" stroke-width="2.2" stroke-linecap="round"/>
+                ${acc}
+            </svg>`;
+        }
+
+        /* =====================================================================
+           8. ตัวช่วยทั่วไป
+           ===================================================================== */
+        const CHOICE_LABELS = ['ก.', 'ข.', 'ค.', 'ง.'];
+        const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+        // สลับแบบคงที่ตาม seed (ใช้เมื่อปิดสวิตช์สลับ เพื่อไม่ให้คำตอบที่ถูกอยู่ข้อ ก. เสมอ)
+        function seededShuffle(array, seed) {
+            let s = (seed * 2654435761) >>> 0;
+            const rand = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(rand() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+        function showScreen(screenId) {
+            fxClear();
+            ['home-screen', 'quiz-screen', 'result-screen', 'game-screen'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            const target = document.getElementById(screenId);
+            target.classList.remove('hidden');
+            retrigger(target, 'animate-pop');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function shortTitle(t) { return t.title.replace(/^หมวดที่ \d+: /, ''); }
+        function starsFor(percent) { return percent >= 80 ? 3 : percent >= 65 ? 2 : percent >= 50 ? 1 : 0; }
+
+        /* =====================================================================
+           9. หน้าแรก: แผนที่ด่าน มินิเกม เหรียญรางวัล
+           ===================================================================== */
+        function isUnlocked(index) {
+            if (save.unlockAll || index === 0) return true;
+            if (index < QUIZ_TOPICS.length) return (save.best[QUIZ_TOPICS[index - 1].id] || 0) >= 1;
+            return QUIZ_TOPICS.every(t => (save.best[t.id] || 0) >= 1); // ด่านบอส
+        }
+        function allStages() {
+            return [...QUIZ_TOPICS.map(t => ({ ...t, count: QUIZ_DATA.filter(q => q.topicId === t.id).length })), { ...BOSS_STAGE }];
+        }
+        function renderHome() {
+            // สถานะผู้เล่น
+            document.getElementById('home-fish').textContent = save.fish;
+            document.getElementById('home-cat').innerHTML = catSVG('happy');
+            const lv = levelInfo(save.totalEarned);
+            document.getElementById('cat-level').textContent = lv.level;
+            document.getElementById('cat-title').textContent = lv.title;
+            document.getElementById('cat-level-next').textContent = `อีก ${FISH_PER_LEVEL - lv.into} ปลาทูจะเลเวลอัป`;
+            document.getElementById('cat-level-bar').style.width = `${(lv.into / FISH_PER_LEVEL) * 100}%`;
+
+            // แผนที่ด่าน
+            const map = document.getElementById('stage-map');
+            map.innerHTML = '';
+            const stages = allStages();
+            let totalStars = 0;
+            const firstOpenUncleared = stages.findIndex((s, i) => isUnlocked(i) && !(save.best[s.id] >= 1));
+            stages.forEach((s, i) => {
+                const unlocked = isUnlocked(i);
+                const best = save.best[s.id] || 0;
+                totalStars += best;
+                const isBoss = s.id === 'boss';
+                const isCurrent = i === firstOpenUncleared;
+                const offset = isBoss ? '' : (i % 2 === 0 ? 'sm:mr-12' : 'sm:ml-12');
+                const wrap = document.createElement('div');
+                wrap.className = `relative ${offset}`;
+                if (i > 0) wrap.innerHTML = `<div class="absolute -top-3 left-10 sm:left-1/2 w-1 h-3 ${unlocked ? 'bg-amber-300' : 'bg-slate-200'} rounded"></div>`;
+                const btn = document.createElement('button');
+                btn.onclick = () => unlocked ? startStage(i) : lockedTap(i);
+                const theme = isBoss ? 'from-indigo-100 to-fuchsia-100 border-indigo-300 hover:border-indigo-500' : s.colorClass;
+                btn.className = `w-full text-left bg-gradient-to-r ${unlocked ? theme : 'from-slate-50 to-slate-100 border-slate-200'} rounded-3xl p-4 border-2 shadow-sm transition-all active:scale-[0.98] hover:shadow-md flex items-center justify-between gap-3 ${unlocked ? '' : 'opacity-80'}`;
+                const starStr = [1, 2, 3].map(n => `<span class="${n <= best ? '' : 'grayscale opacity-30'}">⭐</span>`).join('');
+                btn.innerHTML = `
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="relative w-14 h-14 rounded-2xl ${unlocked ? 'bg-white/90' : 'bg-slate-200'} flex items-center justify-center text-3xl shadow-sm shrink-0 ${isCurrent ? 'node-current ring-4 ring-amber-300' : ''}">
+                            ${unlocked ? s.icon : '🔒'}
+                            <span class="absolute -top-2 -left-2 w-6 h-6 rounded-full ${isBoss ? 'bg-indigo-500' : 'bg-amber-500'} text-white text-xs font-bold flex items-center justify-center shadow">${isBoss ? '★' : i + 1}</span>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-xs font-semibold ${unlocked ? 'text-slate-500' : 'text-slate-400'}">${isBoss ? `ด่านพิเศษ • สุ่ม ${s.count} ข้อจากทุกหมวด` : `ด่านที่ ${i + 1} • ${s.count} ข้อ`}</div>
+                            <div class="font-bold ${unlocked ? 'text-slate-800' : 'text-slate-400'} text-base sm:text-lg leading-snug">${isBoss ? s.title : shortTitle(s)}</div>
+                            <div class="text-base mt-0.5 tracking-wide">${starStr}</div>
+                        </div>
+                    </div>
+                    <div class="${unlocked ? (isBoss ? 'bg-indigo-500 text-white' : s.badgeClass) : 'bg-slate-300 text-white'} font-bold text-sm px-3.5 py-1.5 rounded-full shrink-0 shadow-sm">
+                        ${!unlocked ? 'ล็อก' : best ? 'เล่นอีก ↻' : isCurrent ? 'เริ่มเลย ▶' : 'เล่น ▶'}
+                    </div>`;
+                wrap.appendChild(btn);
+                map.appendChild(wrap);
+            });
+            document.getElementById('total-stars').textContent = totalStars;
+
+            // มินิเกม
+            const mg = document.getElementById('minigame-list');
+            mg.innerHTML = '';
+            const games = [
+                { icon: '🧩', label: 'เกมจับคู่ศาสนา', done: save.badges.includes('matcher'), fn: () => startMatchGame() },
+                ...ORDER_SETS.map((o, i) => ({ icon: o.icon, label: o.short, done: save.ordersDone.includes(i), fn: () => startOrderGame(i) }))
+            ];
+            games.forEach(g => {
+                const b = document.createElement('button');
+                b.onclick = g.fn;
+                b.className = 'bg-white hover:bg-violet-500 hover:text-white text-violet-800 font-bold py-3 px-2 rounded-2xl border-2 border-violet-200 shadow-sm transition-all active:scale-95 text-sm sm:text-base flex flex-col items-center gap-1 relative';
+                b.innerHTML = `<span class="text-3xl">${g.icon}</span><span>${g.label}</span>${g.done ? '<span class="absolute top-1.5 right-2 text-xs">✅</span>' : ''}`;
+                mg.appendChild(b);
+            });
+
+            // เหรียญรางวัล
+            const grid = document.getElementById('badge-grid');
+            grid.innerHTML = '';
+            BADGES.forEach(b => {
+                const got = save.badges.includes(b.id);
+                const el = document.createElement('button');
+                el.className = `aspect-square rounded-2xl flex items-center justify-center text-2xl sm:text-3xl border-2 transition-all active:scale-90 ${got ? 'bg-amber-50 border-amber-300 shadow-sm' : 'bg-slate-50 border-slate-200'}`;
+                el.innerHTML = got ? b.icon : '<span class="grayscale opacity-30">' + b.icon + '</span>';
+                el.setAttribute('aria-label', b.name);
+                el.onclick = () => {
+                    document.getElementById('badge-desc').innerHTML = `${got ? b.icon : '🔒'} <b>${b.name}</b> — ${b.desc} ${got ? '<span class="text-emerald-600 font-semibold">(ได้แล้ว!)</span>' : ''}`;
+                    sfx('tap');
+                };
+                grid.appendChild(el);
+            });
+            document.getElementById('badge-count').textContent = save.badges.length;
+            document.getElementById('badge-total').textContent = BADGES.length;
+        }
+        function lockedTap(i) {
+            sfx('wrong');
+            const prev = i < QUIZ_TOPICS.length ? `ด่านที่ ${i}` : 'ทั้ง 5 ด่าน';
+            toast(`<span class="text-2xl">🔒</span><div>ต้องผ่าน${prev}ให้ได้อย่างน้อย 1 ดาวก่อนนะเมี๊ยว</div>`, 'bg-white border-slate-300');
+        }
+        const CAT_HOME_LINES = [
+            'เมี๊ยว~ วันนี้มาผจญภัยเรื่องศาสนากันนะ! 🐾',
+            'น้องแมวหิวปลาทูแล้ว ช่วยตอบคำถามหน่อยน้า 🐟',
+            'รู้ไหม? พระไตรปิฎกเป็นคัมภีร์ของพระพุทธศาสนานะเมี๊ยว 📜',
+            'รู้ไหม? ก่อนตักบาตรเราต้องถอดรองเท้าด้วยนะ 👟',
+            'เก็บปลาทูไปซื้อมงกุฎให้น้องแมวได้นะ 👑',
+            'ลองเล่นมินิเกมดูสิ สนุกมากเลย! 🎮',
+            'สัพเพ สัตตา... น้องแมวขอให้ทุกคนมีความสุขนะ 💖',
+            'ตอบถูกติดกัน 3 ข้อ จะได้โบนัสปลาทูด้วยนะ! 🔥',
+            'อิ๊ อิ๊ จั๊กจี้นะเมี๊ยว~ 😹'
+        ];
+        let bubbleTimer = null;
+        function petCat() {
+            sfx('meow');
+            const btn = document.getElementById('home-cat-btn');
+            document.getElementById('home-cat').innerHTML = catSVG(pick(['joy', 'wow', 'joy']));
+            retrigger(btn, 'animate-cat-jump');
+            burstAt(btn, 10, { emojis: ['💖', '🐾', '✨'], speed: 4 });
+            const bubble = document.getElementById('home-cat-bubble');
+            const line = document.getElementById('home-cat-line');
+            line.textContent = pick(CAT_HOME_LINES);
+            bubble.classList.remove('hidden');
+            retrigger(line, 'animate-pop');
+            clearTimeout(bubbleTimer);
+            bubbleTimer = setTimeout(() => {
+                bubble.classList.add('hidden');
+                btn.classList.remove('animate-cat-jump');
+                document.getElementById('home-cat').innerHTML = catSVG('happy');
+            }, 2600);
+        }
+        function teacherUnlock() {
+            showConfirm({
+                icon: '🔓', title: save.unlockAll ? 'กลับไปล็อกตามลำดับ?' : 'ปลดล็อกทุกด่าน?',
+                text: save.unlockAll ? 'นักเรียนต้องผ่านทีละด่านเหมือนเดิม' : 'เหมาะสำหรับคุณครูที่ต้องการเปิดให้นักเรียนเลือกทำด่านไหนก็ได้',
+                ok: save.unlockAll ? 'ล็อกตามลำดับเหมือนเดิม' : 'ปลดล็อกเลย',
+                onOk: () => { save.unlockAll = !save.unlockAll; persist(); renderHome(); sfx('unlock'); }
+            });
+        }
+        function confirmReset() {
+            showConfirm({
+                icon: '⚠️', title: 'เริ่มเก็บคะแนนใหม่ทั้งหมด?', text: 'ปลาทู ดาว เหรียญรางวัล และของแต่งตัวทั้งหมดจะถูกลบ และลบแล้วเอากลับคืนไม่ได้นะ',
+                ok: 'ลบและเริ่มใหม่',
+                onOk: () => {
+                    const settings = save.settings;
+                    save = DEFAULT_SAVE(); save.settings = settings;
+                    persist(); renderHome();
+                    toast('<span class="text-2xl">🐾</span><div>เริ่มต้นใหม่เรียบร้อยแล้วเมี๊ยว</div>');
+                }
+            });
+        }
+
+        /* =====================================================================
+           10. สถานะการเล่นแบบทดสอบ
+           ===================================================================== */
+        let currentQuizList = [];
+        let currentIndex = 0;
+        let score = 0;
+        let isAnswered = false;
+        let lastQuizConfig = null;
+        let userHistory = [];
+        let streak = 0, maxStreak = 0, roundFish = 0;
+        let hearts = MAX_HEARTS, heartsEnabled = true, heartsLostTotal = 0;
+        let helpersLeft = 1, helperUsedThisQ = false;
+        let endedEarly = false;
+
+        function startStage(index) {
+            const stages = allStages();
+            const s = stages[index];
+            if (s.id === 'boss') {
+                const pool = shuffleArray(QUIZ_DATA).slice(0, BOSS_STAGE.count);
+                prepareQuiz(pool, `${BOSS_STAGE.icon} ${BOSS_STAGE.title}`, { type: 'stage', stageId: 'boss', index });
+            } else {
+                const questions = QUIZ_DATA.filter(q => q.topicId === s.id);
+                prepareQuiz(questions, `${s.icon} ด่านที่ ${index + 1}: ${shortTitle(s)}`, { type: 'stage', stageId: s.id, index });
+            }
+        }
+        function prepareQuiz(questions, title, config) {
+            const shouldShuffle = document.getElementById('toggle-shuffle').checked;
+            const list = shouldShuffle ? shuffleArray(questions) : [...questions];
+            currentQuizList = list.map(q => ({
+                ...q,
+                // ตัวเลือกสลับเสมอ: เปิดสวิตช์ = สุ่มใหม่ทุกครั้ง, ปิดสวิตช์ = ลำดับคงที่
+                displayChoices: shouldShuffle ? shuffleArray(q.choices) : seededShuffle(q.choices, q.id)
+            }));
+            currentIndex = 0; score = 0; userHistory = [];
+            streak = 0; maxStreak = 0; roundFish = 0; endedEarly = false;
+            heartsEnabled = config.type !== 'review';
+            hearts = MAX_HEARTS; heartsLostTotal = 0;
+            helpersLeft = Math.max(1, Math.floor(currentQuizList.length / 5));
+            lastQuizConfig = config;
+
+            document.getElementById('quiz-topic-label').textContent = title;
+            document.getElementById('quiz-total-num').textContent = currentQuizList.length;
+            document.getElementById('quiz-fish').textContent = '0';
+            renderHearts();
+            updateStreakChip();
+            showScreen('quiz-screen');
+            renderQuestion();
+        }
+        function retrySameQuiz() {
+            if (!lastQuizConfig) return goHome();
+            if (lastQuizConfig.type === 'stage') startStage(lastQuizConfig.index);
+            else prepareQuiz(lastQuizConfig.questions, '🎯 ทบทวนข้อที่ตอบผิด', lastQuizConfig);
+        }
+        function retryWrongQuestions() {
+            const wrong = userHistory.filter(h => !h.isCorrect).map(h => h.questionObj);
+            if (!wrong.length) return;
+            prepareQuiz(wrong, '🎯 ทบทวนข้อที่ตอบผิด', { type: 'review', questions: wrong, from: lastQuizConfig });
+        }
+        function playNextStage() {
+            const idx = (lastQuizConfig && lastQuizConfig.index != null) ? lastQuizConfig.index + 1 : 0;
+            if (idx < allStages().length && isUnlocked(idx)) startStage(idx);
+            else goHome();
+        }
+
+        function renderHearts() {
+            const el = document.getElementById('hearts');
+            el.classList.toggle('hidden', !heartsEnabled);
+            el.innerHTML = Array.from({ length: MAX_HEARTS }, (_, i) =>
+                `<span class="inline-block ${i < hearts ? '' : 'grayscale opacity-30'}" data-heart="${i}">❤️</span>`).join('');
+        }
+        function updateStreakChip() {
+            const chip = document.getElementById('streak-chip');
+            document.getElementById('streak-num').textContent = streak;
+            chip.classList.toggle('hidden', streak < 2);
+            if (streak >= 2) retrigger(chip, 'animate-bump');
+        }
+        function updateHelperBtn() {
+            const btn = document.getElementById('helper-btn');
+            document.getElementById('helper-count').textContent = helpersLeft;
+            btn.disabled = isAnswered || helpersLeft <= 0 || helperUsedThisQ;
+        }
+
+        /* =====================================================================
+           11. แสดงโจทย์และตรวจคำตอบ
+           ===================================================================== */
+        const CAT_IDLE_SPEECHES = [
+            'เมี๊ยว~ อ่านโจทย์ดี ๆ นะคนเก่ง น้องแมวเอาใจช่วยอยู่! 🐾',
+            'ม้าว~ ข้อนี้หนูทำได้แน่นอน น้องแมวรอทานปลาทูอยู่นะ! 🐟',
+            'เมี๊ยว ๆ ค่อย ๆ คิดนะคนเก่ง ไม่ต้องรีบ! 🐱✨',
+            'ถ้าไม่แน่ใจ ลองใช้อุ้งเท้าวิเศษ 🐾 ช่วยตัดตัวเลือกได้นะ!'
+        ];
+        const CAT_CORRECT_SPEECHES = [
+            'เย้! เก่งมากเมี๊ยว~ ได้ปลาทูเพิ่มแล้ว! 🐟🎉',
+            'สุดยอดไปเลยเมี๊ยว! น้องแมวปรบอุ้งเท้าให้เลย! 🐾✨',
+            'ตอบถูกเป๊ะเลยเมี๊ยว~ หนูเก่งที่สุดในโลกเลย! 😻',
+            'ว้าว! จำแม่นมากเลยนะ น้องแมวภูมิใจในตัวหนูจัง 💖'
+        ];
+        const CAT_WRONG_SPEECHES = [
+            'ไม่เป็นไรนะเมี๊ยว~ อ่านคำอธิบายแล้วจำไว้ลุยข้อหน้ากัน! 🐱💡',
+            'อุ๊ย เกือบถูกแล้วเมี๊ยว! น้องแมวเป็นกำลังใจให้นะ สู้ ๆ! 🐾',
+            'ผิดได้ก็เรียนรู้ได้นะ ข้อหน้าเอาใหม่! 💪'
+        ];
+        function setQuizCat(mood, speech, jump = false) {
+            const av = document.getElementById('quiz-cat-avatar');
+            av.innerHTML = catSVG(mood);
+            if (jump) retrigger(av, 'animate-cat-jump'); else av.classList.remove('animate-cat-jump');
+            document.getElementById('quiz-cat-speech').textContent = speech;
+        }
+
+        function renderQuestion() {
+            isAnswered = false;
+            helperUsedThisQ = false;
+            fxClear();
+            stopSpeech();
+            const q = currentQuizList[currentIndex];
+
+            setQuizCat('happy', CAT_IDLE_SPEECHES[currentIndex % CAT_IDLE_SPEECHES.length]);
+
+            document.getElementById('quiz-current-num').textContent = currentIndex + 1;
+            const pct = (currentIndex / currentQuizList.length) * 100;
+            document.getElementById('quiz-progress-bar').style.width = `${pct}%`;
+            document.getElementById('quiz-progress-cat').style.left = `calc(${pct}% - 10px)`;
+
+            const chip = document.getElementById('question-topic-chip');
+            const showChip = lastQuizConfig.type === 'review' || lastQuizConfig.stageId === 'boss';
+            if (showChip) {
+                const t = QUIZ_TOPICS.find(t => t.id === q.topicId);
+                chip.textContent = `${t.icon} ${shortTitle(t)}`;
+                chip.classList.remove('hidden');
+            } else chip.classList.add('hidden');
+
+            document.getElementById('question-text').textContent = `${currentIndex + 1}. ${q.question}`;
+            retrigger(document.getElementById('question-card'), 'animate-pop');
+            document.getElementById('feedback-box').classList.add('hidden');
+            document.getElementById('next-btn-wrapper').classList.add('hidden');
+            updateHelperBtn();
+
+            const container = document.getElementById('choices-container');
+            container.innerHTML = '';
+            q.displayChoices.forEach((choiceText, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.choice = choiceText;
+                btn.onclick = () => selectAnswer(btn, choiceText);
+                btn.style.animationDelay = `${idx * 70}ms`;
+                btn.className = 'choice-btn animate-slide w-full text-left bg-white hover:bg-amber-50 border-2 border-slate-200 hover:border-amber-400 rounded-2xl p-4 sm:p-5 shadow-sm transition-all active:scale-[0.98] flex items-center gap-3.5 text-base sm:text-lg font-medium text-slate-800';
+                btn.innerHTML = `
+                    <span class="choice-badge w-10 h-10 rounded-xl bg-amber-100 text-amber-900 font-bold flex items-center justify-center shrink-0 text-lg">${CHOICE_LABELS[idx]}</span>
+                    <span class="flex-1 leading-snug"></span>
+                    <span class="choice-status text-2xl shrink-0 hidden"></span>`;
+                btn.querySelector('.flex-1').textContent = choiceText;
+                container.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(selectedBtn, selectedText) {
+            if (isAnswered) return;
+            isAnswered = true;
+            stopSpeech();
+            const q = currentQuizList[currentIndex];
+            const isCorrect = selectedText === q.answer;
+            let gain = 0, bonus = false;
+
+            if (isCorrect) {
+                score++; streak++;
+                maxStreak = Math.max(maxStreak, streak);
+                gain = 1;
+                if (streak >= 3 && streak % 3 === 0) { gain += 1; bonus = true; }
+                roundFish += gain;
+                document.getElementById('quiz-fish').textContent = roundFish;
+                sfx('correct');
+                if (bonus) sfx('combo');
+                flyFish(selectedBtn, gain);
+                burstAt(selectedBtn, bonus ? 40 : 18, { emojis: bonus ? ['🔥', '⭐', '🐟'] : ['⭐', '✨'], speed: bonus ? 7 : 5 });
+                floatText(selectedBtn, bonus ? `🔥 คอมโบ x${streak}! +${gain}` : `+${gain} 🐟`, bonus ? '#EA580C' : '#059669');
+            } else {
+                streak = 0;
+                sfx('wrong');
+                retrigger(selectedBtn, 'animate-shake');
+                if (heartsEnabled) loseHeart();
+            }
+            updateStreakChip();
+            userHistory.push({ questionObj: q, selectedAnswer: selectedText, isCorrect });
+
+            document.querySelectorAll('.choice-btn').forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-amber-50', 'hover:border-amber-400', 'active:scale-[0.98]');
+                const badge = btn.querySelector('.choice-badge');
+                const status = btn.querySelector('.choice-status');
+                if (btn.dataset.choice === q.answer) {
+                    btn.classList.remove('bg-white', 'border-slate-200', 'eliminated');
+                    btn.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-900', 'font-bold');
+                    badge.classList.remove('bg-amber-100', 'text-amber-900');
+                    badge.classList.add('bg-emerald-500', 'text-white');
+                    status.textContent = '✅'; status.classList.remove('hidden');
+                } else if (btn === selectedBtn) {
+                    btn.classList.remove('bg-white', 'border-slate-200');
+                    btn.classList.add('bg-rose-50', 'border-rose-500', 'text-rose-900');
+                    badge.classList.remove('bg-amber-100', 'text-amber-900');
+                    badge.classList.add('bg-rose-500', 'text-white');
+                    status.textContent = '❌'; status.classList.remove('hidden');
+                } else {
+                    btn.classList.add('opacity-60');
+                }
+            });
+            updateHelperBtn();
+
+            const box = document.getElementById('feedback-box');
+            const title = document.getElementById('feedback-title');
+            box.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-rose-50', 'border-rose-300');
+            retrigger(box, 'animate-pop');
+            if (isCorrect) {
+                box.classList.add('bg-emerald-50', 'border-emerald-300');
+                document.getElementById('feedback-icon').textContent = bonus ? '🔥' : '😻';
+                title.textContent = bonus ? `คอมโบ ${streak} ข้อติด! ได้ปลาทู +${gain} 🐟🐟` : 'เก่งมากเมี๊ยว! ตอบถูกต้อง +1 🐟';
+                title.className = 'text-lg sm:text-xl font-bold mb-1 text-emerald-800';
+                setQuizCat('joy', bonus ? `🔥 ไฟลุกแล้วเมี๊ยว! ตอบถูกติดกัน ${streak} ข้อ ได้โบนัสปลาทูเพิ่มอีก 1 ตัว!` : pick(CAT_CORRECT_SPEECHES), true);
+            } else {
+                box.classList.add('bg-rose-50', 'border-rose-300');
+                document.getElementById('feedback-icon').textContent = '💡';
+                title.textContent = 'ยังไม่ถูกนะเมี๊ยว ลองดูคำอธิบายกัน!';
+                title.className = 'text-lg sm:text-xl font-bold mb-1 text-rose-800';
+                setQuizCat('sad', heartsEnabled && hearts > 0 ? `${pick(CAT_WRONG_SPEECHES)} (หัวใจเหลือ ${hearts} ดวง)` : pick(CAT_WRONG_SPEECHES));
+            }
+            document.getElementById('feedback-explanation').textContent = q.explanation;
+
+            const last = currentIndex === currentQuizList.length - 1;
+            document.getElementById('next-btn-text').textContent = last ? 'ดูผลคะแนน 🏁' : 'ข้อต่อไป';
+            document.getElementById('next-btn-wrapper').classList.remove('hidden');
+            setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 150);
+
+            if (heartsEnabled && hearts <= 0 && !last) setTimeout(showOutOfHearts, 900);
+        }
+
+        function loseHeart() {
+            hearts = Math.max(0, hearts - 1);
+            heartsLostTotal++;
+            sfx('heart');
+            const el = document.querySelector(`#hearts [data-heart="${hearts}"]`);
+            if (el) el.classList.add('heart-lost');
+        }
+        function showOutOfHearts() {
+            if (hearts > 0 || document.getElementById('quiz-screen').classList.contains('hidden')) return;
+            if (!document.getElementById('confirm-modal').classList.contains('hidden')) return;
+            sfx('gameover');
+            const canRevive = save.fish + roundFish >= REVIVE_COST;
+            showConfirm({
+                icon: '💔', title: 'หัวใจหมดแล้วเมี๊ยว!',
+                text: canRevive
+                    ? `ใช้ปลาทู ${REVIVE_COST} ตัวเพื่อเติมหัวใจให้เต็ม แล้วทำต่อได้นะ (มีอยู่ ${save.fish + roundFish} ตัว)`
+                    : 'ปลาทูยังไม่พอเติมหัวใจ ลองดูผลแล้วฝึกใหม่อีกครั้งนะคนเก่ง!',
+                ok: canRevive ? `💖 เติมหัวใจ (🐟${REVIVE_COST})` : '🏁 ดูผลคะแนน',
+                cancel: canRevive ? 'ดูผลคะแนน' : null,
+                onOk: () => canRevive ? revive() : endEarly(),
+                onCancel: () => endEarly()
+            });
+        }
+        function revive() {
+            // หักจากปลาทูรอบนี้ก่อน แล้วค่อยหักจากกระปุก
+            let cost = REVIVE_COST;
+            const fromRound = Math.min(roundFish, cost);
+            roundFish -= fromRound; cost -= fromRound;
+            if (cost > 0) { save.fish -= cost; persist(); }
+            document.getElementById('quiz-fish').textContent = roundFish;
+            hearts = MAX_HEARTS;
+            renderHearts();
+            sfx('levelup');
+            burstAt(document.getElementById('hearts'), 30, { emojis: ['💖', '✨'] });
+            setQuizCat('joy', 'หัวใจกลับมาเต็มแล้ว! ลุยต่อเลยเมี๊ยว 💖');
+        }
+        function endEarly() {
+            endedEarly = true;
+            showResultScreen();
+        }
+
+        function nextQuestion() {
+            if (!isAnswered) return;
+            if (heartsEnabled && hearts <= 0 && currentIndex < currentQuizList.length - 1) { showOutOfHearts(); return; }
+            currentIndex++;
+            if (currentIndex < currentQuizList.length) {
+                renderQuestion();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                showResultScreen();
+            }
+        }
+
+        function useHelper() {
+            if (isAnswered || helpersLeft <= 0 || helperUsedThisQ) return;
+            const q = currentQuizList[currentIndex];
+            const wrong = [...document.querySelectorAll('#choices-container .choice-btn')].filter(b => b.dataset.choice !== q.answer);
+            shuffleArray(wrong).slice(0, 2).forEach(b => { b.disabled = true; b.classList.add('eliminated'); });
+            helpersLeft--; helperUsedThisQ = true;
+            updateHelperBtn();
+            sfx('magic');
+            burstAt(document.getElementById('helper-btn'), 16, { emojis: ['🐾', '✨'], speed: 4 });
+            setQuizCat('wow', 'ฟึ่บ! 🐾 น้องแมวใช้อุ้งเท้าวิเศษปัดตัวเลือกที่ผิดออกไป 2 ข้อแล้ว เลือกจาก 2 ข้อที่เหลือนะ!');
+        }
+
+        // อ่านโจทย์ออกเสียง (แสดงปุ่มเฉพาะเมื่อเครื่องมีเสียงภาษาไทย)
+        let thaiVoice = null;
+        function refreshVoices() {
+            if (!('speechSynthesis' in window)) return;
+            thaiVoice = speechSynthesis.getVoices().find(v => /^th/i.test(v.lang)) || null;
+            document.getElementById('speak-btn').classList.toggle('hidden', !thaiVoice);
+        }
+        function speakQuestion() {
+            if (!thaiVoice) return;
+            speechSynthesis.cancel();
+            const q = currentQuizList[currentIndex];
+            const text = q.question + ' ... ' + q.displayChoices.map((c, i) => `ข้อ ${['ก', 'ข', 'ค', 'ง'][i]}. ${c}`).join(' ... ');
+            const u = new SpeechSynthesisUtterance(text);
+            u.voice = thaiVoice; u.lang = thaiVoice.lang; u.rate = 0.9;
+            speechSynthesis.speak(u);
+        }
+        function stopSpeech() { if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+
+        /* =====================================================================
+           12. หน้าสรุปผล
+           ===================================================================== */
+        function showResultScreen() {
+            stopSpeech();
+            closeConfirm();
+            const total = currentQuizList.length;
+            const percent = Math.round((score / total) * 100);
+            const wrongCount = userHistory.filter(h => !h.isCorrect).length;
+            const isStage = lastQuizConfig.type === 'stage';
+            const stars = starsFor(percent);
+
+            // บันทึกผล
+            const stageId = isStage ? lastQuizConfig.stageId : null;
+            const prevBest = stageId ? (save.best[stageId] || 0) : 0;
+            const unlockedBefore = isStage ? isUnlocked(lastQuizConfig.index + 1) : true;
+            if (isStage && stars > prevBest) save.best[stageId] = stars;
+            const levelUp = addFish(roundFish);
+            persist();
+
+            award('first');
+            if (maxStreak >= 5) award('combo5');
+            if (percent === 100) award('perfect');
+            if (heartsEnabled && heartsLostTotal === 0 && !endedEarly) award('nohurt');
+            if (QUIZ_TOPICS.every(t => (save.best[t.id] || 0) >= 1)) award('explorer');
+            if (stageId === 'boss' && stars >= 1) award('boss');
+            if (allStages().every(s => (save.best[s.id] || 0) >= 3)) award('sage');
+
+            // หน้าตาผลลัพธ์
+            document.getElementById('result-score').textContent = score;
+            document.getElementById('result-total').textContent = total;
+            document.getElementById('result-percent').textContent = `${percent}%`;
+            document.getElementById('result-combo').textContent = maxStreak;
+            document.getElementById('result-hearts-chip').classList.toggle('hidden', !heartsEnabled);
+            document.getElementById('result-hearts').textContent = hearts;
+            document.getElementById('result-fish').textContent = '0';
+            animateCount(document.getElementById('result-fish'), roundFish);
+
+            const titleEl = document.getElementById('result-title');
+            const subEl = document.getElementById('result-subtitle');
+            let mood = 'happy';
+            if (stars === 3) { mood = 'joy'; titleEl.textContent = 'สุดยอดไปเลยคนเก่ง! 🏆'; subEl.textContent = 'น้องแมวดีใจมาก ได้ 3 ดาวเต็ม หนูจำเนื้อหาได้แม่นสุด ๆ! 🐟'; }
+            else if (stars === 2) { mood = 'joy'; titleEl.textContent = 'เก่งมากเมี๊ยว! 👏'; subEl.textContent = 'อีกนิดเดียวก็ได้ 3 ดาวแล้ว ลองทบทวนข้อที่ผิดดูนะ! 🐾'; }
+            else if (stars === 1) { mood = 'happy'; titleEl.textContent = 'ผ่านด่านแล้ว! เย้ 🎉'; subEl.textContent = 'ทำได้ดีนะ ลองเล่นอีกรอบเพื่อเก็บดาวให้ครบ 3 ดวงกัน! ⭐'; }
+            else { mood = 'sad'; titleEl.textContent = endedEarly ? 'หัวใจหมดก่อน สู้ใหม่นะ! 💪' : 'สู้ ๆ นะคนเก่ง! 💪'; subEl.textContent = 'ต้องตอบถูก 50% ขึ้นไปจึงจะผ่านด่าน ลองอ่านเฉลยแล้วเล่นใหม่อีกครั้งนะเมี๊ยว! 🐾'; }
+            if (!isStage) { titleEl.textContent = score === total ? 'ทบทวนครบแล้ว เก่งมาก! 🌟' : 'ทบทวนเสร็จแล้ว! 📚'; subEl.textContent = 'การทบทวนข้อที่ผิดช่วยให้จำได้แม่นขึ้นนะเมี๊ยว'; }
+            document.getElementById('result-cat').innerHTML = catSVG(mood);
+
+            const starsEl = document.getElementById('result-stars');
+            starsEl.innerHTML = isStage ? [1, 2, 3].map(n => `<span id="rstar-${n}" class="inline-block grayscale opacity-25">⭐</span>`).join('') : '<span class="text-4xl">📚</span>';
+
+            document.getElementById('result-bank').textContent = `🐟 ปลาทู +${roundFish} ตัว เข้ากระปุกแล้ว! ตอนนี้มีทั้งหมด ${save.fish} ตัว`;
+
+            const unlockEl = document.getElementById('result-unlock');
+            const nextBtn = document.getElementById('next-stage-btn');
+            unlockEl.classList.add('hidden'); nextBtn.classList.add('hidden');
+            if (isStage) {
+                const nextIdx = lastQuizConfig.index + 1;
+                const stagesList = allStages();
+                if (nextIdx < stagesList.length && isUnlocked(nextIdx)) {
+                    nextBtn.classList.remove('hidden');
+                    if (!unlockedBefore) {
+                        const ns = stagesList[nextIdx];
+                        unlockEl.textContent = `🔓 ปลดล็อกด่านใหม่: ${ns.icon} ${ns.id === 'boss' ? ns.title : shortTitle(ns)}`;
+                        setTimeout(() => { unlockEl.classList.remove('hidden'); sfx('unlock'); }, 1700);
+                    }
+                }
+            }
+            const lvEl = document.getElementById('result-levelup');
+            lvEl.classList.add('hidden');
+            if (levelUp) {
+                lvEl.textContent = `⚡ เลเวลอัป! น้องแมวเป็น Lv.${levelUp.level} "${levelUp.title}" แล้ว!`;
+                setTimeout(() => { lvEl.classList.remove('hidden'); sfx('levelup'); burstAt(lvEl, 40, { emojis: ['⚡', '⭐'] }); }, 2100);
+            }
+
+            const retryWrongBtn = document.getElementById('retry-wrong-btn');
+            retryWrongBtn.classList.toggle('hidden', wrongCount === 0);
+            document.getElementById('wrong-count-label').textContent = wrongCount;
+
+            renderReviewList();
+            document.getElementById('review-list-container').classList.add('hidden');
+            document.getElementById('review-toggle-icon').style.transform = 'rotate(0deg)';
+
+            showScreen('result-screen');
+            sfx(stars ? 'finish' : 'gameover');
+            if (isStage) {
+                for (let n = 1; n <= stars; n++) {
+                    setTimeout(() => {
+                        const s = document.getElementById(`rstar-${n}`);
+                        if (!s) return;
+                        s.classList.remove('grayscale', 'opacity-25');
+                        retrigger(s, 'animate-star');
+                        sfx('star');
+                        burstAt(s, 14, { emojis: ['✨'], speed: 4 });
+                    }, 600 + n * 380);
+                }
+            }
+            if (stars >= 1 || (!isStage && score > 0)) setTimeout(() => rain(stars >= 3 ? 100 : 50), 400);
+            flushBadges(2600);
+        }
+
+        function renderReviewList() {
+            const container = document.getElementById('review-list-container');
+            container.innerHTML = '';
+            if (endedEarly && userHistory.length < currentQuizList.length) {
+                const note = document.createElement('div');
+                note.className = 'text-sm text-slate-500 bg-slate-50 rounded-xl p-3 border border-slate-200';
+                note.textContent = `💔 หัวใจหมดก่อน ทำไปได้ ${userHistory.length} จาก ${currentQuizList.length} ข้อ`;
+                container.appendChild(note);
+            }
+            userHistory.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = `rounded-2xl p-4 border-2 ${item.isCorrect ? 'bg-emerald-50/60 border-emerald-200' : 'bg-rose-50/60 border-rose-200'}`;
+                card.innerHTML = `
+                    <div class="flex items-start gap-2.5 mb-2">
+                        <span class="text-xl shrink-0">${item.isCorrect ? '✅' : '❌'}</span>
+                        <div class="font-bold text-slate-800 text-base sm:text-lg leading-snug">ข้อ ${idx + 1}. ${item.questionObj.question}</div>
+                    </div>
+                    <div class="pl-8 space-y-1 text-sm sm:text-base">
+                        <div class="${item.isCorrect ? 'text-emerald-700' : 'text-rose-700'} font-semibold">คำตอบของหนู: ${item.selectedAnswer}</div>
+                        ${!item.isCorrect ? `<div class="text-emerald-700 font-semibold">คำตอบที่ถูก: ${item.questionObj.answer}</div>` : ''}
+                        <div class="text-slate-600 bg-white/80 rounded-xl p-2.5 mt-2 border border-slate-200/70">💡 ${item.questionObj.explanation}</div>
+                    </div>`;
+                container.appendChild(card);
+            });
+        }
+        function toggleReviewList() {
+            const c = document.getElementById('review-list-container');
+            const icon = document.getElementById('review-toggle-icon');
+            const hidden = c.classList.toggle('hidden');
+            icon.style.transform = hidden ? 'rotate(0deg)' : 'rotate(180deg)';
+        }
+
+        /* =====================================================================
+           13. มินิเกม: จับคู่ และ เรียงลำดับ
+           ===================================================================== */
+        let game = null;
+        let gameRetry = null;
+        function setGameCat(mood, speech, jump = false) {
+            const av = document.getElementById('game-cat-avatar');
+            av.innerHTML = catSVG(mood);
+            if (jump) retrigger(av, 'animate-cat-jump');
+            document.getElementById('game-cat-speech').textContent = speech;
+        }
+        function openGame(roundLabel, title, instruction) {
+            document.getElementById('game-round-label').textContent = roundLabel;
+            document.getElementById('game-title').textContent = title;
+            document.getElementById('game-instruction').textContent = instruction;
+            document.getElementById('game-mistakes').textContent = game.mistakes;
+            document.getElementById('game-board').classList.remove('hidden');
+            document.getElementById('game-instruction').classList.remove('hidden');
+            document.getElementById('game-end').classList.add('hidden');
+        }
+        function gameMistake(...els) {
+            game.mistakes++;
+            document.getElementById('game-mistakes').textContent = game.mistakes;
+            els.forEach(el => {
+                retrigger(el, 'animate-shake');
+                el.classList.add('!border-rose-400', '!bg-rose-50');
+                setTimeout(() => el.classList.remove('!border-rose-400', '!bg-rose-50'), 500);
+            });
+            sfx('wrong');
+        }
+
+        // ---------- เกมจับคู่ ----------
+        function startMatchGame() {
+            game = { type: 'match', round: 0, mistakes: 0, matched: 0, sel: null, done: false };
+            gameRetry = startMatchGame;
+            showScreen('game-screen');
+            renderMatchRound();
+        }
+        function renderMatchRound() {
+            const r = MATCH_ROUNDS[game.round];
+            game.matched = 0; game.sel = null;
+            openGame(`🧩 รอบ ${game.round + 1}/${MATCH_ROUNDS.length}`, r.title, 'แตะการ์ดฝั่งซ้าย แล้วแตะการ์ดฝั่งขวาที่เป็นคู่กันนะ');
+            setGameCat('happy', game.round === 0 ? 'เมี๊ยว~ หาคู่ให้ครบทุกใบเลยนะ! 🐾' : `รอบที่ ${game.round + 1} แล้ว สู้ ๆ เมี๊ยว! 💪`);
+            const board = document.getElementById('game-board');
+            board.innerHTML = '<div class="grid grid-cols-2 gap-3 sm:gap-4"><div id="match-left" class="space-y-2.5"></div><div id="match-right" class="space-y-2.5"></div></div>';
+            const make = (side, items) => {
+                const col = document.getElementById(`match-${side}`);
+                items.forEach(({ text, key }, i) => {
+                    const b = document.createElement('button');
+                    b.className = `match-card animate-slide w-full min-h-[64px] ${side === 'left' ? 'bg-sky-50 border-sky-200' : 'bg-white border-slate-200'} border-2 rounded-2xl px-3 py-2.5 text-sm sm:text-base font-semibold text-slate-800 shadow-sm transition-all flex items-center justify-center text-center gap-1`;
+                    b.style.animationDelay = `${i * 60}ms`;
+                    b.dataset.side = side; b.dataset.key = key;
+                    b.innerHTML = '<span class="mc-text"></span><span class="mc-check"></span>';
+                    b.querySelector('.mc-text').textContent = text;
+                    b.onclick = () => onMatchTap(b);
+                    col.appendChild(b);
+                });
+            };
+            make('left', shuffleArray(r.pairs.map((p, i) => ({ text: p[0], key: i }))));
+            make('right', shuffleArray(r.pairs.map((p, i) => ({ text: p[1], key: i }))));
+        }
+        function onMatchTap(btn) {
+            if (btn.classList.contains('matched')) return;
+            const side = btn.dataset.side;
+            if (!game.sel || game.sel.dataset.side === side) {
+                sfx('tap');
+                if (game.sel) game.sel.classList.remove('selected');
+                if (game.sel === btn) { game.sel = null; return; }
+                game.sel = btn; btn.classList.add('selected');
+                return;
+            }
+            const a = game.sel, b = btn;
+            a.classList.remove('selected'); game.sel = null;
+            if (a.dataset.key === b.dataset.key) {
+                const color = MATCH_COLORS[game.matched % MATCH_COLORS.length];
+                [a, b].forEach(x => {
+                    x.classList.add('matched');
+                    x.style.background = color.bg; x.style.borderColor = color.border;
+                    x.querySelector('.mc-check').textContent = ' ✓';
+                    retrigger(x, 'animate-pop');
+                });
+                game.matched++;
+                sfx('correct');
+                burstAt(b, 16, { emojis: ['⭐', '✨'], speed: 4 });
+                setGameCat('joy', pick(['ถูกต้อง! คู่กันเป๊ะเลยเมี๊ยว ✨', 'เก่งมาก! จับคู่ได้แล้ว 🐾', 'เย้! น้องแมวดีใจจัง 😻']), true);
+                if (game.matched === MATCH_ROUNDS[game.round].pairs.length) {
+                    const g = game;
+                    setTimeout(() => {
+                        if (game !== g || document.getElementById('game-screen').classList.contains('hidden')) return;
+                        game.round++;
+                        if (game.round < MATCH_ROUNDS.length) { sfx('unlock'); renderMatchRound(); }
+                        else {
+                            const totalPairs = MATCH_ROUNDS.reduce((n, r) => n + r.pairs.length, 0);
+                            award('matcher');
+                            finishGame(Math.max(4, totalPairs - game.mistakes), `จับคู่ครบทั้ง ${MATCH_ROUNDS.length} รอบ (${totalPairs} คู่) ตอบผิด ${game.mistakes} ครั้ง`);
+                        }
+                    }, 800);
+                }
+            } else {
+                gameMistake(a, b);
+                setGameCat('sad', 'อุ๊ย ยังไม่ใช่คู่กันนะ ลองใหม่อีกครั้งเมี๊ยว! 🐾');
+            }
+        }
+
+        // ---------- เกมเรียงลำดับ ----------
+        function startOrderGame(idx) {
+            const set = ORDER_SETS[idx];
+            game = { type: 'order', idx, next: 0, mistakes: 0, wrongStreak: 0, done: false };
+            gameRetry = () => startOrderGame(idx);
+            showScreen('game-screen');
+            openGame(`${set.icon} ${set.items.length} ขั้น`, set.title, 'แตะการ์ดด้านล่างตามลำดับ จากเรื่องแรกไปจนถึงเรื่องสุดท้ายนะ');
+            setGameCat('happy', 'เมี๊ยว~ อะไรเกิดขึ้นก่อน อะไรเกิดขึ้นทีหลัง ลองเรียงดูนะ! 🪜');
+            const board = document.getElementById('game-board');
+            board.innerHTML = `
+                <div id="order-slots" class="space-y-2 mb-4"></div>
+                <div class="text-sm font-bold text-slate-500 mb-2 px-1">👇 แตะการ์ดที่เป็นลำดับถัดไป</div>
+                <div id="order-pool" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>`;
+            const slots = document.getElementById('order-slots');
+            set.items.forEach((_, i) => {
+                const s = document.createElement('div');
+                s.id = `slot-${i}`;
+                s.className = 'flex items-center gap-3 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 px-3 py-2 min-h-[48px] text-sm sm:text-base text-slate-400';
+                s.innerHTML = `<span class="w-8 h-8 rounded-full bg-slate-200 text-slate-500 font-bold flex items-center justify-center shrink-0">${i + 1}</span><span class="slot-text">ลำดับที่ ${i + 1}</span>`;
+                slots.appendChild(s);
+            });
+            let order = shuffleArray(set.items.map((t, i) => i));
+            while (order.every((v, i) => v === i)) order = shuffleArray(order);
+            const pool = document.getElementById('order-pool');
+            order.forEach((i, k) => {
+                const b = document.createElement('button');
+                b.className = 'order-card animate-slide w-full text-left bg-white hover:bg-violet-50 border-2 border-violet-200 hover:border-violet-400 rounded-2xl px-4 py-3 text-sm sm:text-base font-semibold text-slate-800 shadow-sm transition-all active:scale-[0.98]';
+                b.style.animationDelay = `${k * 60}ms`;
+                b.dataset.idx = i;
+                b.textContent = set.items[i];
+                b.onclick = () => onOrderTap(b);
+                pool.appendChild(b);
+            });
+        }
+        function onOrderTap(btn) {
+            if (game.done) return;
+            const set = ORDER_SETS[game.idx];
+            const i = +btn.dataset.idx;
+            if (i === game.next) {
+                const slot = document.getElementById(`slot-${game.next}`);
+                slot.className = 'flex items-center gap-3 rounded-2xl border-2 border-emerald-400 bg-emerald-50 px-3 py-2 min-h-[48px] text-sm sm:text-base text-emerald-900 font-semibold animate-pop';
+                slot.querySelector('span').className = 'w-8 h-8 rounded-full bg-emerald-500 text-white font-bold flex items-center justify-center shrink-0';
+                slot.querySelector('.slot-text').textContent = set.items[i];
+                burstAt(slot, 12, { emojis: ['✨'], speed: 4 });
+                btn.remove();
+                document.querySelectorAll('.order-card').forEach(c => c.classList.remove('hint-glow'));
+                game.next++; game.wrongStreak = 0;
+                sfx('correct');
+                if (game.next === set.items.length) {
+                    game.done = true;
+                    if (!save.ordersDone.includes(game.idx)) { save.ordersDone.push(game.idx); persist(); }
+                    if (save.ordersDone.length >= ORDER_SETS.length) award('orderer');
+                    setGameCat('joy', 'เรียงครบทุกขั้นแล้ว เก่งที่สุดเลยเมี๊ยว! 🎉', true);
+                    const g = game;
+                    setTimeout(() => game === g && !document.getElementById('game-screen').classList.contains('hidden') && finishGame(Math.max(2, set.items.length - game.mistakes), `เรียงครบ ${set.items.length} ขั้น ตอบผิด ${game.mistakes} ครั้ง`), 900);
+                } else {
+                    setGameCat('joy', `ถูกต้อง! ต่อไปคือลำดับที่ ${game.next + 1} เมี๊ยว~ 🐾`, true);
+                }
+            } else {
+                game.wrongStreak++;
+                gameMistake(btn);
+                if (game.wrongStreak >= 2) {
+                    const hint = [...document.querySelectorAll('.order-card')].find(c => +c.dataset.idx === game.next);
+                    if (hint) hint.classList.add('hint-glow');
+                    setGameCat('wow', 'คำใบ้จากน้องแมว: ลองดูการ์ดที่มีไฟกระพริบอยู่สิ ✨');
+                } else {
+                    setGameCat('sad', 'อุ๊ย ยังไม่ใช่ลำดับนี้นะ ลองคิดดูอีกทีเมี๊ยว 🐾');
+                }
+            }
+        }
+
+        function finishGame(fish, text) {
+            game.done = true;
+            const levelUp = addFish(fish);
+            document.getElementById('game-board').classList.add('hidden');
+            document.getElementById('game-instruction').classList.add('hidden');
+            const end = document.getElementById('game-end');
+            end.classList.remove('hidden');
+            retrigger(end, 'animate-pop');
+            document.getElementById('game-end-cat').innerHTML = catSVG('joy');
+            document.getElementById('game-end-text').textContent = `${text} • ตอนนี้มีปลาทู ${save.fish} ตัว`;
+            document.getElementById('game-end-fish').textContent = '0';
+            animateCount(document.getElementById('game-end-fish'), fish);
+            const lv = document.getElementById('game-end-levelup');
+            lv.classList.add('hidden');
+            if (levelUp) {
+                lv.textContent = `⚡ เลเวลอัป! น้องแมวเป็น Lv.${levelUp.level} "${levelUp.title}" แล้ว!`;
+                setTimeout(() => { lv.classList.remove('hidden'); sfx('levelup'); }, 1200);
+            }
+            setGameCat('joy', 'ภารกิจสำเร็จ! ได้ปลาทูเพียบเลยเมี๊ยว 🐟🐟🐟', true);
+            sfx('finish');
+            rain(70);
+            flushBadges(1600);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function confirmQuitGame() {
+            if (!game || game.done) return goHome();
+            showConfirm({ title: 'ออกจากเกมไหมเมี๊ยว?', text: 'ถ้าออกตอนนี้ จะยังไม่ได้ปลาทูจากเกมนี้นะ', ok: 'กลับแผนที่', cancel: 'เล่นต่อ', onOk: goHome });
+        }
+
+        /* =====================================================================
+           14. ร้านแต่งตัวน้องแมว
+           ===================================================================== */
+        function openShop() {
+            renderShop();
+            document.getElementById('shop-modal').classList.remove('hidden');
+            sfx('tap');
+        }
+        function closeShop() {
+            document.getElementById('shop-modal').classList.add('hidden');
+            renderHome();
+        }
+        function renderShop() {
+            document.getElementById('shop-cat').innerHTML = catSVG('joy');
+            document.getElementById('shop-fish').textContent = save.fish;
+            const grid = document.getElementById('shop-grid');
+            grid.innerHTML = '';
+            SHOP_ITEMS.forEach(it => {
+                const owned = save.owned.includes(it.id);
+                const worn = save.equipped[it.slot] === it.id;
+                const affordable = save.fish >= it.cost;
+                const card = document.createElement('div');
+                card.className = `rounded-2xl border-2 p-3 text-center ${worn ? 'border-emerald-400 bg-emerald-50' : 'border-slate-200 bg-white'}`;
+                card.innerHTML = `
+                    <div class="text-4xl mb-1">${it.emoji}</div>
+                    <div class="text-sm font-bold text-slate-800 mb-2">${it.name}</div>
+                    <button class="w-full text-sm font-bold py-2 rounded-xl transition-all active:scale-95 ${
+                        worn ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                        : owned ? 'bg-emerald-500 text-white hover:bg-emerald-600'
+                        : affordable ? 'bg-amber-500 text-white hover:bg-amber-600' : 'bg-slate-100 text-slate-400'
+                    }">${worn ? 'ถอดออก' : owned ? 'ใส่เลย' : `ซื้อ 🐟${it.cost}`}</button>`;
+                card.querySelector('button').onclick = e => shopAction(it.id, e.currentTarget, card);
+                grid.appendChild(card);
+            });
+        }
+        function shopAction(id, btn, card) {
+            const it = SHOP_ITEMS.find(i => i.id === id);
+            if (!save.owned.includes(id)) {
+                if (save.fish < it.cost) {
+                    sfx('wrong'); retrigger(card, 'animate-shake');
+                    toast(`<span class="text-2xl">🐟</span><div>ปลาทูยังไม่พอนะ ขาดอีก ${it.cost - save.fish} ตัว ไปตอบคำถามเก็บเพิ่มกัน!</div>`);
+                    return;
+                }
+                save.fish -= it.cost;
+                save.owned.push(id);
+                save.equipped[it.slot] = id;
+                sfx('buy');
+                burstAt(btn, 30, { emojis: [it.emoji, '✨'] });
+                toast(`<span class="text-3xl">${it.emoji}</span><div>ซื้อ "${it.name}" แล้ว! น้องแมวดูดีขึ้นเยอะเลย</div>`, 'bg-rose-50 border-rose-300');
+            } else if (save.equipped[it.slot] === id) {
+                delete save.equipped[it.slot];
+                sfx('tap');
+            } else {
+                save.equipped[it.slot] = id;
+                sfx('magic');
+            }
+            persist();
+            renderShop();
+            retrigger(document.getElementById('shop-cat'), 'animate-cat-jump');
+        }
+
+        /* =====================================================================
+           15. Modal ยืนยัน / การนำทาง / คีย์บอร์ด
+           ===================================================================== */
+        function showConfirm({ icon = '🐱', title, text, ok = 'ตกลง', cancel = 'ยกเลิก', onOk, onCancel }) {
+            document.getElementById('confirm-icon').textContent = icon;
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-text').textContent = text;
+            const box = document.getElementById('confirm-buttons');
+            box.innerHTML = '';
+            box.className = `grid ${cancel ? 'grid-cols-2' : 'grid-cols-1'} gap-3`;
+            if (cancel) {
+                const c = document.createElement('button');
+                c.className = 'bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 px-4 rounded-2xl transition-all active:scale-95';
+                c.textContent = cancel;
+                c.onclick = () => { closeConfirm(); onCancel && onCancel(); };
+                box.appendChild(c);
+            }
+            const o = document.createElement('button');
+            o.className = 'bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 px-4 rounded-2xl shadow-sm transition-all active:scale-95';
+            o.textContent = ok;
+            o.onclick = () => { closeConfirm(); onOk && onOk(); };
+            box.appendChild(o);
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+        function closeConfirm() { document.getElementById('confirm-modal').classList.add('hidden'); }
+        function confirmGoHome() {
+            showConfirm({ title: 'กลับแผนที่ไหมเมี๊ยว?', text: 'ปลาทูในรอบนี้จะยังไม่ถูกเก็บเข้ากระปุกนะ', ok: 'กลับแผนที่', cancel: 'ทำต่อก่อน', onOk: goHome });
+        }
+        function goHome() {
+            stopSpeech();
+            closeConfirm();
+            renderHome();
+            showScreen('home-screen');
+        }
+        document.addEventListener('keydown', e => {
+            const modalOpen = !document.getElementById('confirm-modal').classList.contains('hidden');
+            if (!document.getElementById('shop-modal').classList.contains('hidden')) {
+                if (e.key === 'Escape') closeShop();
+                return;
+            }
+            if (modalOpen) return;
+            if (document.getElementById('quiz-screen').classList.contains('hidden')) return;
+            if (!isAnswered && ['1', '2', '3', '4'].includes(e.key)) {
+                const b = document.querySelectorAll('#choices-container .choice-btn')[+e.key - 1];
+                if (b && !b.disabled) b.click();
+            } else if (isAnswered && (e.key === 'Enter' || e.key === ' ')) {
+                e.preventDefault();
+                nextQuestion();
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('toggle-shuffle').checked = save.settings.shuffle !== false;
+            document.getElementById('toggle-sound').checked = save.settings.sound !== false;
+            fxInit();
+            renderHome();
+            refreshVoices();
+            if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = refreshVoices;
+        });
+    </script>
+</body>
+</html>
