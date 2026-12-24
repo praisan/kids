@@ -10,6 +10,7 @@ repository นี้เป็นแหล่งรวมสื่อที่เ
 
 * [ฝึกบวกเลข 1-20](https://praisan.github.io/kids/ฝึกบวกเลข.html)
 * [ผจญภัยรอบรู้ศาสนากับน้องเหมียว (สังคมศึกษา ป.2 หน่วยที่ 6)](https://praisan.github.io/kids/social-p2-unit6.html)
+* [โรงเรียนเมี้ยวๆ: แบบทดสอบพระพุทธศาสนา ป.2](https://praisan.github.io/kids/buddhism-p2.html)
 
 ## เกมและตัวช่วย
 
