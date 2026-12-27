@@ -903,35 +903,46 @@ function nameSprite(text,col){
 const KIT={};
 function kit(color){
  if(!KIT.dark){const L=(c,e)=>new THREE.MeshLambertMaterial({color:lin(c),emissive:e?lin(e):lin(0),emissiveIntensity:1});
-  Object.assign(KIT,{dark:L(0x263039),mid:L(0x45525f),light:L(0xe9e6dc),skin:L(0xc99772),gold:L(0xffc53a),L});}
+  Object.assign(KIT,{dark:L(0x263039),mid:L(0x45525f),light:L(0xe9e6dc),gold:L(0xffc53a),L});}
  if(!KIT[color]){const c=new THREE.Color(color);KIT[color]={main:KIT.L(color),deep:KIT.L(c.clone().multiplyScalar(.55).getHex()),glow:KIT.L(color,color)};}
  return KIT[color];}
 /* ---------- everyone looks different ---------- */
 const FFA_COLORS=[0xff5a3c,0x8e5cff,0x2fbf71,0xffb020,0xff4fd8,0x12c4cc,0xc4d32e,0xd8334a,0x8a5a3b,0xd9dde2,0x3a4a8c];
-const SKINS_=[0xc99772,0xf0c8a0,0x9a6b4b,0x6e4a33,0xe3ae83];
-const HATS=['helmet','mohawk','cap','horns','hood','phones','plume','spikes','ears','visor','bandana','tophat'];
+const HATS=['knight','samurai','gladiator','astronaut','cyclops','viking','racer','diver','pilot','nightops','wolf','dragon','juggernaut','striker'];
 const EXTRAS=['cape','shoulders','rockets','scarf','bandolier','wings','none'];
 const shuffled=a=>{const l=a.slice();for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]];}return l;};
 // deals out looks so nobody in a match gets the same hat, extra or (in free for all) color
 function lookDealer(ffa){
- const hats=shuffled(HATS),extras=shuffled(EXTRAS),colors=shuffled(FFA_COLORS),skins=shuffled(SKINS_);let i=0;
- return ()=>{const n=i++;return {hat:hats[n%hats.length],extra:extras[n%extras.length],skin:skins[n%skins.length],width:[1,.9,1.16,.95,1.08,.86,1.12][n%7],
+ const hats=shuffled(HATS),extras=shuffled(EXTRAS),colors=shuffled(FFA_COLORS);let i=0;
+ return ()=>{const n=i++;return {hat:hats[n%hats.length],extra:extras[n%extras.length],width:[1,.9,1.16,.95,1.08,.86,1.12][n%7],
   accent:[0xffc53a,0xe9e6dc,0x20262d,0xc9d6e2][(n+Math.floor(n/4))%4],color:ffa?colors[n%colors.length]:null};};
 }
-function headGear(hat,box,T,acc,skin){
- const {dark,mid,light}=KIT;
- if(hat!=='visor'){box(skin,.27,.27,.27,0,-.02,0);for(const s of[-1,1])box(dark,.05,.045,.012,s*.065,.015,-.14);box(dark,.1,.025,.012,0,-.08,-.14);}
- if(hat==='mohawk'){box(T.deep,.29,.05,.29,0,.125,0);for(let i=0;i<5;i++)box(acc,.07,.2-Math.abs(i-2)*.035,.065,0,.24-Math.abs(i-2)*.018,-.13+i*.065);}
- else if(hat==='cap'){box(T.main,.31,.11,.31,0,.155,0);box(T.deep,.27,.035,.17,0,.11,-.21);box(acc,.07,.05,.012,0,.165,-.158);}
- else if(hat==='horns'){box(T.main,.33,.15,.33,0,.13,0);for(const s of[-1,1]){box(acc,.08,.08,.08,s*.19,.18,0);box(acc,.065,.14,.065,s*.25,.27,0,0,0,-s*.45);box(acc,.045,.11,.045,s*.3,.38,0,0,0,-s*.15);}}
- else if(hat==='hood'){box(T.main,.38,.11,.37,0,.17,.02);for(const s of[-1,1])box(T.main,.06,.33,.34,s*.17,-.02,.03);box(T.main,.36,.36,.08,0,-.01,.17);box(dark,.29,.1,.05,0,-.09,-.135);box(acc,.29,.02,.02,0,.115,-.168);}
- else if(hat==='phones'){box(T.deep,.3,.11,.3,0,.15,0);box(acc,.37,.035,.07,0,.22,0);for(const s of[-1,1]){box(acc,.035,.16,.05,s*.18,.13,0);box(dark,.09,.17,.17,s*.185,0,0);box(T.glow,.012,.08,.08,s*.232,0,0);}}
- else if(hat==='plume'){box(T.main,.35,.15,.36,0,.12,.01);box(acc,.37,.04,.38,0,.055,.01);box(dark,.06,.09,.06,0,.23,0);box(acc,.07,.24,.12,0,.36,.04,.35);box(acc,.06,.16,.14,0,.4,.14,.8);}
- else if(hat==='spikes'){box(acc,.29,.08,.29,0,.14,0);for(const [x,z,h] of[[-.09,-.09,.14],[.08,-.07,.18],[0,.02,.22],[-.1,.09,.17],[.1,.09,.13]])box(acc,.08,h,.08,x,.17+h/2,z,z*1.2,0,-x*1.6);}
- else if(hat==='ears'){box(T.main,.33,.14,.33,0,.13,0);for(const s of[-1,1]){box(T.main,.11,.13,.07,s*.11,.26,0);box(acc,.05,.07,.02,s*.11,.25,-.04);box(acc,.09,.012,.012,s*.12,-.04,-.145,0,0,s*.15);}}
- else if(hat==='visor'){box(T.main,.37,.39,.37,0,.04,0);box(dark,.31,.14,.03,0,.03,-.182);box(T.glow,.25,.035,.015,0,.045,-.2);box(acc,.07,.05,.3,0,.245,0);box(T.deep,.33,.07,.33,0,-.16,0);}
- else if(hat==='bandana'){box(T.main,.3,.09,.3,0,.14,0);box(T.main,.07,.07,.13,.07,.11,.2,.4,.4);box(T.main,.05,.05,.15,-.02,.07,.21,.8,-.3);box(acc,.29,.1,.02,0,-.08,-.146);}
- else{box(dark,.42,.035,.42,0,.125,0);box(dark,.27,.27,.27,0,.27,0);box(T.main,.285,.06,.285,0,.17,0);box(acc,.05,.05,.012,0,.17,-.148);}
+// every helmet is closed: no face or hair shows
+function headGear(hat,box,T,acc){
+ const {dark,mid,light}=KIT,G=T.glow;
+ const shell=(m=T.main,w=.35,h=.34,d=.35)=>box(m,w,h,d,0,.025,0);
+ const both=fn=>{fn(-1);fn(1);};
+ if(hat==='knight'){shell(T.main,.35,.38,.35);box(dark,.29,.035,.02,0,.04,-.178);box(dark,.035,.17,.02,0,-.05,-.178);box(acc,.06,.3,.015,0,.07,-.19);box(acc,.3,.04,.015,0,.085,-.188);box(acc,.07,.06,.3,0,.235,0);
+  both(k=>{for(const y of[-.06,-.11])box(dark,.06,.018,.012,k*.09,y,-.178);});}
+ else if(hat==='samurai'){shell(T.main,.34,.3,.34);box(dark,.31,.1,.03,0,.015,-.17);box(G,.22,.025,.015,0,.02,-.19);box(acc,.07,.07,.03,0,.15,-.19);
+  both(k=>{box(acc,.04,.2,.03,k*.09,.25,-.18,0,0,-k*.55);box(acc,.035,.12,.03,k*.18,.36,-.18,0,0,-k*.15);box(T.deep,.07,.19,.36,k*.22,-.08,.03,0,0,k*.4);});box(T.deep,.46,.07,.12,0,-.1,.19,.35);box(mid,.2,.08,.05,0,-.11,-.165);}
+ else if(hat==='gladiator'){shell(T.main,.35,.36,.35);box(dark,.3,.06,.02,0,.04,-.178);box(dark,.055,.17,.02,0,-.075,-.178);box(acc,.05,.06,.37,0,.22,0);
+  for(let i=0;i<7;i++)box(T.deep,.07,.15-Math.abs(i-3)*.018,.06,0,.31-Math.abs(i-3)*.012,-.17+i*.057);both(k=>box(acc,.03,.2,.14,k*.185,-.04,-.08));}
+ else if(hat==='astronaut'){box(light,.43,.42,.4,0,.04,.01);box(acc,.34,.22,.04,0,.035,-.19);box(dark,.3,.18,.02,0,.035,-.215);box(light,.09,.025,.01,-.07,.09,-.228,0,0,.5);box(T.main,.2,.05,.42,0,.245,.01);both(k=>box(T.main,.05,.14,.14,k*.225,.02,.02));box(T.deep,.4,.05,.37,0,-.16,.01);}
+ else if(hat==='cyclops'){shell(mid);box(dark,.3,.22,.02,0,.03,-.175);box(T.main,.17,.17,.04,0,.04,-.19);box(G,.09,.09,.02,0,.04,-.215);box(light,.025,.025,.01,.02,.06,-.228);
+  box(dark,.02,.2,.02,.12,.28,.04);box(G,.05,.05,.05,.12,.39,.04);both(k=>box(T.main,.07,.2,.2,k*.19,0,0));for(const y of[-.09,-.125])box(dark,.16,.012,.01,0,y,-.178);}
+ else if(hat==='viking'){shell(mid,.35,.3,.35);box(T.main,.37,.12,.37,0,.17,0);box(acc,.05,.04,.38,0,.24,0);box(acc,.38,.045,.38,0,.085,0);box(dark,.3,.06,.02,0,.025,-.178);box(acc,.05,.19,.03,0,-.01,-.19);box(G,.06,.02,.01,-.085,.025,-.192);box(G,.06,.02,.01,.085,.025,-.192);
+  both(k=>{box(light,.14,.08,.08,k*.23,.14,0);box(light,.075,.15,.07,k*.31,.23,0,0,0,-k*.25);box(light,.045,.11,.045,k*.32,.34,0,0,0,k*.25);});}
+ else if(hat==='racer'){box(T.main,.37,.36,.39,0,.035,.005);box(dark,.33,.13,.05,0,.04,-.18);box(light,.11,.022,.01,-.08,.075,-.208,0,0,.2);box(light,.075,.02,.4,0,.222,.005);both(k=>box(light,.02,.02,.4,k*.07,.222,.005));box(T.deep,.3,.08,.08,0,-.09,-.19);box(dark,.12,.025,.02,0,-.09,-.232);box(acc,.02,.05,.2,.19,-.02,.04);box(acc,.02,.05,.2,-.19,-.02,.04);}
+ else if(hat==='diver'){box(acc,.39,.38,.38,0,.035,0);box(dark,.26,.24,.03,0,.035,-.195);box(G,.2,.18,.012,0,.035,-.212);box(acc,.02,.22,.015,0,.035,-.22);box(acc,.24,.02,.015,0,.035,-.22);both(k=>{box(dark,.04,.12,.12,k*.205,.03,0);box(mid,.05,.05,.05,k*.15,.19,-.18);});box(T.main,.44,.08,.42,0,-.15,0);box(mid,.08,.07,.08,0,.25,0);}
+ else if(hat==='pilot'){shell(T.main,.36,.34,.36);box(dark,.34,.14,.04,0,.05,-.175);box(G,.3,.05,.012,0,.075,-.2);box(mid,.14,.11,.08,0,-.09,-.19);box(dark,.06,.06,.16,.07,-.14,-.14,0,.55);box(acc,.04,.05,.3,0,.215,0);both(k=>{box(mid,.06,.13,.13,k*.19,0,.01);box(light,.05,.05,.05,k*.2,.13,-.1);});}
+ else if(hat==='nightops'){shell(dark,.35,.32,.35);box(T.main,.37,.09,.37,0,.18,0);box(mid,.24,.07,.04,0,.14,-.19);for(const x of[-.12,-.042,.042,.12]){box(dark,.062,.062,.13,x,.045,-.23);box(G,.038,.038,.012,x,.045,-.3);}box(mid,.22,.08,.05,0,-.085,-.175);both(k=>box(T.main,.05,.17,.15,k*.195,-.01,.02));box(dark,.018,.24,.018,-.19,.22,.08);}
+ else if(hat==='wolf'){shell(T.main,.35,.3,.35);box(T.main,.19,.11,.16,0,-.04,-.23);box(dark,.08,.06,.04,0,-.015,-.32);box(light,.15,.025,.12,0,-.105,-.23);both(k=>{box(G,.09,.03,.015,k*.09,.065,-.18,0,0,k*.35);box(T.main,.1,.14,.08,k*.12,.24,0,0,0,-k*.25);box(T.main,.05,.08,.05,k*.145,.34,0,0,0,-k*.25);box(acc,.045,.09,.015,k*.12,.24,-.046,0,0,-k*.25);box(light,.025,.05,.025,k*.06,-.125,-.28);});}
+ else if(hat==='dragon'){shell(T.deep,.35,.32,.35);box(T.main,.23,.1,.2,0,-.05,-.22);box(T.main,.27,.07,.1,0,.11,-.17,.2);for(let i=0;i<5;i++)box(acc,.035,.12-i*.012,.055,0,.24-i*.02,-.12+i*.085,.45);
+  both(k=>{box(G,.08,.035,.015,k*.095,.05,-.18,0,0,k*.45);box(acc,.07,.07,.13,k*.15,.17,.08,-.3);box(acc,.045,.045,.15,k*.19,.23,.2,-.55);box(dark,.035,.025,.012,k*.055,-.02,-.322);box(T.main,.06,.14,.22,k*.19,-.05,.02,0,0,k*.3);});}
+ else if(hat==='juggernaut'){box(mid,.42,.4,.41,0,.03,.01);box(T.main,.44,.13,.43,0,.2,.01);box(dark,.3,.045,.02,0,.045,-.202);box(G,.2,.018,.012,0,.045,-.215);box(T.main,.14,.17,.06,0,-.08,-.2);for(const x of[-.035,0,.035])box(dark,.014,.12,.012,x,-.08,-.235);
+  both(k=>{box(T.deep,.08,.24,.26,k*.22,-.03,0);for(const y of[.2,-.1])box(light,.025,.025,.012,k*.17,y,-.215);});box(acc,.09,.04,.012,0,.2,-.213);}
+ else{shell(light,.34,.34,.35);box(dark,.31,.18,.03,0,.02,-.17);both(k=>{box(G,.17,.035,.015,k*.07,.035,-.192,0,0,k*.42);box(T.main,.05,.22,.24,k*.185,.02,.02);});box(T.main,.11,.07,.38,0,.215,0);box(acc,.04,.26,.06,.2,.2,.08,.5);box(mid,.14,.05,.05,0,-.1,-.17);}
 }
 function extraGear(extra,box,T,acc){
  const {dark,mid,light}=KIT;
@@ -949,7 +960,6 @@ const PLAIN=STYLES[4];
 
 function botMesh(color,name,gunK,look){
  const g=new THREE.Group(),T=kit(color),{dark,mid,light,gold}=KIT;
- let skin=KIT.skin;if(look){const key='skin'+look.skin;skin=KIT[key]||(KIT[key]=KIT.L(look.skin));}
  const acc=look?kit(look.accent).main:gold,wide=look?look.width:1;
  // square-cut armour: each body part is built once and joined, so it stays quick to draw
  const make=(parent,fn)=>{const B=builder(),box=(m,w,h,d,x,y,z,rx=0,ry=0,rz=0)=>B.put(chamfer(w,h,d,Math.min(w,h,d)*.18),m,x,y,z,rx,ry,rz);fn(box,B);B.flush(parent);};
@@ -974,8 +984,8 @@ function botMesh(color,name,gunK,look){
   box(dark,.24,.07,.2,0,.68,.02);if(look)extraGear(look.extra,box,T,acc);});
  const head=new THREE.Group();head.position.y=.78;torso.add(head);
  make(head,(box,B)=>{
-  if(look&&look.hat!=='helmet'){headGear(look.hat,box,T,acc,skin);return;}
-  box(skin,.27,.27,.27,0,-.02,0);box(dark,.29,.13,.29,0,-.11,-.005);for(const x of[-.04,0,.04])box(mid,.018,.07,.012,x,-.11,-.155);
+  if(look){headGear(look.hat,box,T,acc);return;}
+  box(dark,.27,.27,.27,0,-.02,0);box(dark,.29,.13,.29,0,-.11,-.005);for(const x of[-.04,0,.04])box(mid,.018,.07,.012,x,-.11,-.155);
   box(T.main,.35,.15,.36,0,.12,.01);box(T.main,.29,.07,.3,0,.22,.01);box(T.deep,.37,.045,.38,0,.055,.01);box(light,.06,.02,.3,0,.262,.01);
   box(dark,.34,.13,.09,0,.05,.16);box(dark,.31,.09,.05,0,.015,-.155);box(T.glow,.27,.045,.02,0,.018,-.182);
   box(dark,.1,.05,.04,0,.14,-.185);box(gold,.04,.022,.01,0,.14,-.208);
