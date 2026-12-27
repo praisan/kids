@@ -906,8 +906,51 @@ function kit(color){
   Object.assign(KIT,{dark:L(0x263039),mid:L(0x45525f),light:L(0xe9e6dc),skin:L(0xc99772),gold:L(0xffc53a),L});}
  if(!KIT[color]){const c=new THREE.Color(color);KIT[color]={main:KIT.L(color),deep:KIT.L(c.clone().multiplyScalar(.55).getHex()),glow:KIT.L(color,color)};}
  return KIT[color];}
-function botMesh(color,name,gunK){
- const g=new THREE.Group(),T=kit(color),{dark,mid,light,skin,gold}=KIT;
+/* ---------- everyone looks different ---------- */
+const FFA_COLORS=[0xff5a3c,0x8e5cff,0x2fbf71,0xffb020,0xff4fd8,0x12c4cc,0xc4d32e,0xd8334a,0x8a5a3b,0xd9dde2,0x3a4a8c];
+const SKINS_=[0xc99772,0xf0c8a0,0x9a6b4b,0x6e4a33,0xe3ae83];
+const HATS=['helmet','mohawk','cap','horns','hood','phones','plume','spikes','ears','visor','bandana','tophat'];
+const EXTRAS=['cape','shoulders','rockets','scarf','bandolier','wings','none'];
+const shuffled=a=>{const l=a.slice();for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]];}return l;};
+// deals out looks so nobody in a match gets the same hat, extra or (in free for all) color
+function lookDealer(ffa){
+ const hats=shuffled(HATS),extras=shuffled(EXTRAS),colors=shuffled(FFA_COLORS),skins=shuffled(SKINS_);let i=0;
+ return ()=>{const n=i++;return {hat:hats[n%hats.length],extra:extras[n%extras.length],skin:skins[n%skins.length],width:[1,.9,1.16,.95,1.08,.86,1.12][n%7],
+  accent:[0xffc53a,0xe9e6dc,0x20262d,0xc9d6e2][(n+Math.floor(n/4))%4],color:ffa?colors[n%colors.length]:null};};
+}
+function headGear(hat,box,T,acc,skin){
+ const {dark,mid,light}=KIT;
+ if(hat!=='visor'){box(skin,.27,.27,.27,0,-.02,0);for(const s of[-1,1])box(dark,.05,.045,.012,s*.065,.015,-.14);box(dark,.1,.025,.012,0,-.08,-.14);}
+ if(hat==='mohawk'){box(T.deep,.29,.05,.29,0,.125,0);for(let i=0;i<5;i++)box(acc,.07,.2-Math.abs(i-2)*.035,.065,0,.24-Math.abs(i-2)*.018,-.13+i*.065);}
+ else if(hat==='cap'){box(T.main,.31,.11,.31,0,.155,0);box(T.deep,.27,.035,.17,0,.11,-.21);box(acc,.07,.05,.012,0,.165,-.158);}
+ else if(hat==='horns'){box(T.main,.33,.15,.33,0,.13,0);for(const s of[-1,1]){box(acc,.08,.08,.08,s*.19,.18,0);box(acc,.065,.14,.065,s*.25,.27,0,0,0,-s*.45);box(acc,.045,.11,.045,s*.3,.38,0,0,0,-s*.15);}}
+ else if(hat==='hood'){box(T.main,.38,.11,.37,0,.17,.02);for(const s of[-1,1])box(T.main,.06,.33,.34,s*.17,-.02,.03);box(T.main,.36,.36,.08,0,-.01,.17);box(dark,.29,.1,.05,0,-.09,-.135);box(acc,.29,.02,.02,0,.115,-.168);}
+ else if(hat==='phones'){box(T.deep,.3,.11,.3,0,.15,0);box(acc,.37,.035,.07,0,.22,0);for(const s of[-1,1]){box(acc,.035,.16,.05,s*.18,.13,0);box(dark,.09,.17,.17,s*.185,0,0);box(T.glow,.012,.08,.08,s*.232,0,0);}}
+ else if(hat==='plume'){box(T.main,.35,.15,.36,0,.12,.01);box(acc,.37,.04,.38,0,.055,.01);box(dark,.06,.09,.06,0,.23,0);box(acc,.07,.24,.12,0,.36,.04,.35);box(acc,.06,.16,.14,0,.4,.14,.8);}
+ else if(hat==='spikes'){box(acc,.29,.08,.29,0,.14,0);for(const [x,z,h] of[[-.09,-.09,.14],[.08,-.07,.18],[0,.02,.22],[-.1,.09,.17],[.1,.09,.13]])box(acc,.08,h,.08,x,.17+h/2,z,z*1.2,0,-x*1.6);}
+ else if(hat==='ears'){box(T.main,.33,.14,.33,0,.13,0);for(const s of[-1,1]){box(T.main,.11,.13,.07,s*.11,.26,0);box(acc,.05,.07,.02,s*.11,.25,-.04);box(acc,.09,.012,.012,s*.12,-.04,-.145,0,0,s*.15);}}
+ else if(hat==='visor'){box(T.main,.37,.39,.37,0,.04,0);box(dark,.31,.14,.03,0,.03,-.182);box(T.glow,.25,.035,.015,0,.045,-.2);box(acc,.07,.05,.3,0,.245,0);box(T.deep,.33,.07,.33,0,-.16,0);}
+ else if(hat==='bandana'){box(T.main,.3,.09,.3,0,.14,0);box(T.main,.07,.07,.13,.07,.11,.2,.4,.4);box(T.main,.05,.05,.15,-.02,.07,.21,.8,-.3);box(acc,.29,.1,.02,0,-.08,-.146);}
+ else{box(dark,.42,.035,.42,0,.125,0);box(dark,.27,.27,.27,0,.27,0);box(T.main,.285,.06,.285,0,.17,0);box(acc,.05,.05,.012,0,.17,-.148);}
+}
+function extraGear(extra,box,T,acc){
+ const {dark,mid,light}=KIT;
+ if(extra==='cape'){box(T.deep,.44,.09,.08,0,.66,.3);box(T.main,.5,.42,.035,0,.42,.38,-.14);box(T.main,.56,.4,.035,0,.05,.45,-.22);box(acc,.57,.04,.04,0,-.15,.495,-.22);}
+ else if(extra==='shoulders'){for(const s of[-1,1]){box(acc,.24,.14,.34,s*.42,.68,0,0,0,-s*.25);for(const z of[-.09,.09])box(acc,.055,.15,.055,s*.46,.8,z,0,0,-s*.3);}}
+ else if(extra==='rockets'){for(const s of[-1,1]){box(light,.14,.46,.14,s*.13,.5,.36);box(acc,.1,.11,.1,s*.13,.78,.36);box(dark,.17,.07,.17,s*.13,.25,.36);box(T.glow,.08,.07,.08,s*.13,.18,.36);}}
+ else if(extra==='scarf'){box(acc,.34,.09,.3,0,.7,-.02);box(acc,.11,.34,.05,.14,.52,-.235,.1);box(acc,.11,.28,.04,-.1,.55,.34,-.3);}
+ else if(extra==='bandolier'){for(let i=0;i<6;i++){const x=-.19+i*.076;box(dark,.1,.09,.045,x,.64-i*.078,-.235);box(acc,.035,.075,.035,x,.65-i*.078,-.262,0,0,.75);}}
+ else if(extra==='wings'){for(const s of[-1,1])for(let i=0;i<3;i++)box(i?acc:T.main,.36-i*.06,.075,.035,s*(.38+i*.03),.66-i*.12,.33,0,-s*.25,s*(.55-i*.22));}
+}
+// how a bot likes to fight; aim and reactions still come from the skill setting
+const STYLES=[{name:'rusher',near:.55,strafe:1.2,hop:.18,duck:.006},{name:'sharpshooter',near:1.5,strafe:.6,hop:.04,duck:.001},{name:'dancer',near:1,strafe:1.7,hop:.32,duck:.003},
+ {name:'bruiser',near:.8,strafe:.6,hop:.05,duck:.014},{name:'steady',near:1.1,strafe:1,hop:.12,duck:.004}];
+const PLAIN=STYLES[4];
+
+function botMesh(color,name,gunK,look){
+ const g=new THREE.Group(),T=kit(color),{dark,mid,light,gold}=KIT;
+ let skin=KIT.skin;if(look){const key='skin'+look.skin;skin=KIT[key]||(KIT[key]=KIT.L(look.skin));}
+ const acc=look?kit(look.accent).main:gold,wide=look?look.width:1;
  // square-cut armour: each body part is built once and joined, so it stays quick to draw
  const make=(parent,fn)=>{const B=builder(),box=(m,w,h,d,x,y,z,rx=0,ry=0,rz=0)=>B.put(chamfer(w,h,d,Math.min(w,h,d)*.18),m,x,y,z,rx,ry,rz);fn(box,B);B.flush(parent);};
  const hipL=new THREE.Group(),hipR=new THREE.Group();hipL.position.set(-.15,.82,0);hipR.position.set(.15,.82,0);g.add(hipL,hipR);
@@ -928,9 +971,10 @@ function botMesh(color,name,gunK){
    box(T.main,.22,.11,.36,s*.37,.62,0,0,0,-s*.28);box(T.deep,.2,.09,.3,s*.42,.54,0,0,0,-s*.55);box(light,.06,.02,.26,s*.38,.685,0,0,0,-s*.28);}
   box(mid,.36,.42,.15,0,.44,.23);box(T.main,.3,.12,.04,0,.55,.31);box(dark,.28,.14,.05,0,.34,.31);
   for(const s of[-1,1]){box(dark,.07,.26,.09,s*.21,.42,.24);box(T.glow,.03,.05,.02,s*.1,.42,.31);}
-  box(dark,.24,.07,.2,0,.68,.02);});
+  box(dark,.24,.07,.2,0,.68,.02);if(look)extraGear(look.extra,box,T,acc);});
  const head=new THREE.Group();head.position.y=.78;torso.add(head);
  make(head,(box,B)=>{
+  if(look&&look.hat!=='helmet'){headGear(look.hat,box,T,acc,skin);return;}
   box(skin,.27,.27,.27,0,-.02,0);box(dark,.29,.13,.29,0,-.11,-.005);for(const x of[-.04,0,.04])box(mid,.018,.07,.012,x,-.11,-.155);
   box(T.main,.35,.15,.36,0,.12,.01);box(T.main,.29,.07,.3,0,.22,.01);box(T.deep,.37,.045,.38,0,.055,.01);box(light,.06,.02,.3,0,.262,.01);
   box(dark,.34,.13,.09,0,.05,.16);box(dark,.31,.09,.05,0,.015,-.155);box(T.glow,.27,.045,.02,0,.018,-.182);
@@ -946,19 +990,22 @@ function botMesh(color,name,gunK){
   arm([.35,.02,.02],[.33,-.17,-.17],[.13,-.06,-.4]);
   arm([-.35,.02,.02],[-.26,-.15,-.34],[.07,-.05,-.72]);});
  const gun=gunMesh(gunK);gun.g.position.set(.12,.02,-.48);gun.g.scale.setScalar(1.25);arms.add(gun.g);
- const tag=nameSprite(name,color===TEAMC[0]?TEAMHEX[0]:TEAMHEX[1]);tag.position.y=2.25;g.add(tag);
+ // broader or slimmer build; height stays the same so everyone is as easy to hit
+ torso.scale.x=wide;head.scale.x=1/wide;gun.g.scale.x=1.25/wide;hipL.position.x*=wide;hipR.position.x*=wide;
+ const tag=nameSprite(name,color===TEAMC[0]?TEAMHEX[0]:color===TEAMC[1]?TEAMHEX[1]:'#'+new THREE.Color(color).lerp(new THREE.Color(0xffffff),.4).getHexString());tag.position.y=2.25;g.add(tag);
  return {g,hipL,hipR,torso,head,arms,gun,tag};
 }
 
 /* ---------- actors ---------- */
 let actors=[],player=null,state='boot',mode='demo',match=null,paused=false,now=0;
 function loadout(p,s,u,m='blade'){return [{k:p,d:W[p],ammo:W[p].mag},{k:s,d:W[s],ammo:W[s].mag},{k:m,d:W[m]},{k:u,d:W[u],count:W[u].count}];}
+const colorOf=a=>a.look&&a.look.color!=null?a.look.color:TEAMC[a.team===0?0:1];
 function makeActor(o){
  const a=Object.assign({pos:new V3(),vel:new V3(),yaw:0,pitch:0,hp:100,alive:true,onGround:true,crouch:false,H:1.75,eyeH:1.6,slideT:0,dashT:0,dashCD:0,wasCrouch:false,
   team:0,name:'',isPlayer:false,kills:0,deaths:0,dmg:0,shots:0,hits:0,heads:0,cur:0,fireCD:0,reloadT:0,swapT:0,healT:0,bloom:0,ads:false,respawnT:0,deadT:0,lastHit:null,
   ai:{tgt:null,seen:0,think:0,strafe:1,strafeT:0,goal:null,detour:0,stuck:0,lastPos:new V3(),err:new V3(),jumpT:rnd(1,4),still:false,moveT:rnd(1,3),headPref:Math.random()}},o);
  if(!a.slots)a.slots=loadout('rifle','pistol','frag');
- if(!a.isPlayer){a.vis=botMesh(TEAMC[a.team===0?0:1],a.name,a.slots[0].k);scene.add(a.vis.g);}
+ if(!a.isPlayer){a.vis=botMesh(colorOf(a),a.name,a.slots[0].k,a.look);scene.add(a.vis.g);}
  return a;}
 function clearActors(){for(const a of actors)if(a.vis)scene.remove(a.vis.g);actors=[];player=null;}
 const enemies=(a,b)=>a!==b&&a.team!==b.team;
@@ -1595,7 +1642,7 @@ const SKILL={easy:{react:1,err:.16,track:3,spread:3.2,head:.03,strafe:.5,miss:.6
 const PREF={burst:18,lmg:14,dmr:24,auto:8,rifle:16,smg:9,shotgun:5,sniper:28,pistol:12,revolver:14};
 function probeFree(a,dx,dz){const o=new V3(a.pos.x,a.pos.y+.75,a.pos.z),d=new V3(dx,0,dz);return rayMap(o,d,1.7)>=1.7;}
 function botThink(a,dt){
- const sk=SKILL[mode==='demo'?'normal':S.diff],ai=a.ai;
+ const sk=SKILL[mode==='demo'?'normal':S.diff],ai=a.ai,style=a.style||PLAIN;
  const live=state==='live'||mode==='demo';
  if(!live){locomote(a,0,0,dt,false,false,false);return;}
  ai.think-=dt;
@@ -1626,12 +1673,12 @@ function botThink(a,dt){
   if(ai.seen>sk.react&&angDiff(a.yaw,ty)<.08+.6/Math.max(4,hd)&&Math.abs(a.pitch-tpch)<.12)fire=true;
   a.ads=s.d.scope?ai.seen>sk.react*.6&&hd>10:false;
   // movement: keep range and strafe
-  ai.strafeT-=dt;if(ai.strafeT<=0){ai.strafe=Math.random()<.5?-1:1;ai.strafeT=rnd(.35,1.3)/sk.strafe;if(Math.random()<.12*sk.strafe&&a.onGround)jump=true;}
-  const pref=PREF[s.k]||14,fx=dx/hd,fz=dz/hd,rx=-fz,rz=fx;
+  ai.strafeT-=dt;if(ai.strafeT<=0){ai.strafe=Math.random()<.5?-1:1;ai.strafeT=rnd(.35,1.3)/(sk.strafe*style.strafe);if(Math.random()<style.hop*sk.strafe&&a.onGround)jump=true;}
+  const pref=(PREF[s.k]||14)*style.near,fx=dx/hd,fz=dz/hd,rx=-fz,rz=fx;
   let fwdA=hd>pref+3?1:hd<pref-3?-.8:0;
   wx=fx*fwdA+rx*ai.strafe*(s.d.scope&&a.ads?.3:1);wz=fz*fwdA+rz*ai.strafe*(s.d.scope&&a.ads?.3:1);
   if(!probeFree(a,wx,wz))ai.strafe*=-1;
-  if(Math.random()<.004*sk.strafe&&Math.hypot(a.vel.x,a.vel.z)>5)crouch=true;
+  if(Math.random()<style.duck*sk.strafe&&Math.hypot(a.vel.x,a.vel.z)>5)crouch=true;
   ai.goal=t.pos.clone();
   if(s.ammo===0&&a.reloadT<=0)startReload(a);
   if(outside){wx=-a.pos.x;wz=-a.pos.z;}
@@ -1761,10 +1808,13 @@ function startMatch(practice,teach){
  match={target:M.target,score:[0,0],round:0,time:0,zoneR:0,phaseT:0,stats:null,used:new Set()};
  const names=NAMES.slice().sort(()=>Math.random()-.5);
  player=makeActor({isPlayer:true,name:'You',team:0,slots:loadout(S.prim,S.sec,S.util,S.melee)});actors.push(player);
- const prims=['rifle','smg','shotgun','sniper','burst','lmg','dmr','rifle'];
- const bot=(team)=>makeActor({team,name:names.pop(),slots:loadout(pick(prims),pick(['pistol','revolver','auto']),Math.random()<.5?'frag':'med')});
+ const all=['rifle','smg','shotgun','sniper','burst','lmg','dmr'],prims=[],secs=[],styles=[];
+ const deal=(bag,from)=>{if(!bag.length)bag.push(...shuffled(from));return bag.pop();};
+ prims.push(...shuffled(all.filter(k=>k!==S.prim)));
+ const looks=mode==='range'?()=>null:lookDealer(mode==='ffa');
+ const bot=(team)=>makeActor({team,name:names.pop(),look:looks(),style:deal(styles,STYLES),slots:loadout(deal(prims,all),deal(secs,['pistol','revolver','auto']),Math.random()<.5?'frag':'med')});
  const mates=NET.role==='host'&&mode!=='range'?netSeat():[];
- for(const c of mates){const a=makeActor({team:c.team,name:c.label,slots:loadout(c.load.prim,c.load.sec,c.load.util,c.load.melee)});a.remote=newInput();c.actor=a;actors.push(a);}
+ for(const c of mates){const a=makeActor({team:c.team,name:c.label,look:looks(),slots:loadout(c.load.prim,c.load.sec,c.load.util,c.load.melee)});a.remote=newInput();c.actor=a;actors.push(a);}
  const on=t=>actors.filter(a=>a.team===t).length;
  resetFeatures();rangeMarks.visible=mode==='range';$('app').classList.toggle('range',mode==='range');
  if(mode==='range'){rangeSetup();setState('live');loT=0;if(teach||!best.tutorial)lesson(0);else banner('Practice range','Try your moves. Nothing here can knock you out.',3);}
@@ -2191,7 +2241,7 @@ function netSeat(){
 }
 function netBegin(){
  NET.ev.length=0;NET.t=0;
- const roster=actors.map(a=>({name:a.isPlayer?'Leader':a.name,team:a.team,slots:[a.slots[0].k,a.slots[1].k,a.slots[3].k,a.slots[2].k]}));
+ const roster=actors.map(a=>({name:a.isPlayer?'Leader':a.name,team:a.team,look:a.look||null,slots:[a.slots[0].k,a.slots[1].k,a.slots[3].k,a.slots[2].k]}));
  for(const c of NET.conns){const you=actors.indexOf(c.actor);if(you<0){send(c,{t:'wait'});continue;}
   send(c,{t:'start',mode,map:mapId,target:match.target,you,roster});}
 }
@@ -2247,7 +2297,7 @@ function guestStart(m){
  audioOn();clearActors();clearTransient();mode=m.mode;loadMap(m.map);resetFeatures();NET.me=m.you;NET.snap=null;
  match={target:m.target,score:[0,0],round:1,time:240,zoneR:mode==='ffa'||mode==='hold'?0:ZONE0,zoneIn:30,phaseT:6,used:new Set()};
  m.roster.forEach((r,i)=>{const own=i===m.you,l=own?myLoad():{prim:r.slots[0],sec:r.slots[1],util:r.slots[2],melee:r.slots[3]},k=kindOk(l);
-  const a=makeActor({isPlayer:own,name:own?'You':r.name,team:r.team,slots:loadout(k.prim,k.sec,k.util,k.melee)});actors.push(a);if(own)player=a;});
+  const a=makeActor({isPlayer:own,name:own?'You':r.name,team:r.team,look:r.look,slots:loadout(k.prim,k.sec,k.util,k.melee)});actors.push(a);if(own)player=a;});
  setState(mode==='ffa'?'live':'countdown');rangeMarks.visible=false;loT=mode==='ffa'?6:0;
  spawnGuest();buildVM();buildSlots();renderPips();matchScreen();
  $('na').textContent=mode==='ffa'?'You':'Blue';$('nb').textContent=mode==='ffa'?'Leader':'Coral';
@@ -2343,7 +2393,7 @@ function startReplay(){
  const K_=lastKill;if(!K_||mode==='hold'||mode==='range'||now-K_.t>7||!actors.includes(K_.v)||!actors.includes(K_.k))return false;
  const frames=REC.filter(f=>f.t>K_.t-1.5&&f.t<K_.t+.7&&f.a.length===actors.length);if(frames.length<6)return false;
  const saved=actors.map(a=>({pos:a.pos.clone(),vel:a.vel.clone(),yaw:a.yaw,pitch:a.pitch,H:a.H,alive:a.alive,cur:a.cur,deadT:a.deadT,death:a.death}));
- const temp=[];for(const a of actors){if(!a.vis){a.vis=botMesh(TEAMC[a.team===0?0:1],a.name,a.slots[a.cur].k);scene.add(a.vis.g);temp.push(a);}a.vis.head.visible=true;a.vis.tag.visible=false;}
+ const temp=[];for(const a of actors){if(!a.vis){a.vis=botMesh(colorOf(a),a.name,a.slots[a.cur].k,a.look);scene.add(a.vis.g);temp.push(a);}a.vis.head.visible=true;a.vis.tag.visible=false;}
  replay={K:K_,frames,t:frames[0].t,age:0,shot:false,saved,temp,skip:false};
  for(const id of['spec','lo','touch','board','scope','zonew','hud'])$(id).hidden=true;$('replay').hidden=false;
  camera.fov=58;camera.updateProjectionMatrix();camera.position.copy(replayView(true));
