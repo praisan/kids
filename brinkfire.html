@@ -47,6 +47,9 @@ input[type=range]{width:100%;accent-color:var(--coral);height:28px}
 #streak{position:absolute;top:36%;left:0;right:0;text-align:center;font:700 clamp(28px,5vw,46px)/1 "Chakra Petch",sans-serif;color:#ffd166;text-shadow:0 3px 14px rgba(0,0,0,.7);opacity:0;pointer-events:none}
 #streak.show{animation:pop 1.6s forwards}
 @keyframes pop{0%{opacity:0;transform:scale(.6)}12%{opacity:1;transform:scale(1.15)}22%{transform:scale(1)}75%{opacity:1}100%{opacity:0}}
+.helmrow{display:flex;gap:10px;align-items:flex-start}.helmrow img{flex:none;background:rgba(255,255,255,.07);border-radius:10px}
+#lvl{display:flex;align-items:center;gap:8px;margin:0 0 10px}#lvl i{flex:1;height:8px;background:rgba(255,255,255,.14);border-radius:4px;overflow:hidden}#lvl u{display:block;height:100%;background:#ffd166}#lvl span{font-size:13px;opacity:.75}
+.xp{margin:2px 0;color:#ffd166;font-weight:700}
 .pin{position:sticky;bottom:-16px;z-index:2;padding:8px 0 14px;margin-top:10px;background:rgba(7,22,27,.96)}.pin #play{margin-top:0}
 #replay{position:absolute;inset:0;z-index:18;pointer-events:none;border-block:9vh solid #000;text-align:center;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:12px;text-shadow:0 2px 8px #000}
 #replay b{font:700 30px "Chakra Petch",sans-serif}#replay small{opacity:.7}
@@ -91,7 +94,9 @@ input[type=range]{width:100%;accent-color:var(--coral);height:28px}
 .t0{color:#8fb9ff}.t1{color:#ff9a85}.me{color:#fff;text-decoration:underline}
 .hs{color:#ffd166;font-weight:600}
 #cross{position:absolute;left:50%;top:50%;width:0;height:0}
-#cross i{position:absolute;background:#fff;box-shadow:0 0 2px #000;border-radius:1px}
+#cross .dot{display:none}#cross.wdot .dot,#cross.dotonly .dot{display:block}#cross.dotonly i:not(.dot){display:none}
+#radar{position:absolute;left:14px;top:14px;width:132px;height:132px;border-radius:50%;background:rgba(6,18,22,.6);border:1px solid rgba(255,255,255,.25);pointer-events:none}.touch #radar{top:112px;width:96px;height:96px}
+#cross i{position:absolute;background:var(--ch,#fff);box-shadow:0 0 2px #000;border-radius:1px}
 #cross i:nth-child(1),#cross i:nth-child(2){width:2px;height:9px;left:-1px}
 #cross i:nth-child(3),#cross i:nth-child(4){height:2px;width:9px;top:-1px}
 #cross .dot{width:3px!important;height:3px!important;left:-1.5px!important;top:-1.5px!important}
@@ -196,7 +201,8 @@ input[type=range]{width:100%;accent-color:var(--coral);height:28px}
   <div id="scope" hidden></div>
   <div id="blind"></div><div id="vign"></div>
   <div id="dn"></div>
-  <div id="cross"><i></i><i></i><i></i><i></i></div>
+  <div id="cross"><i></i><i></i><i></i><i></i><i class="dot"></i></div>
+  <canvas id="radar" width="132" height="132" hidden></canvas>
   <div id="hitm"></div>
   <div id="hurt"></div>
   <div id="banner"></div>
@@ -249,6 +255,8 @@ input[type=range]{width:100%;accent-color:var(--coral);height:28px}
   <div class="panel">
     <h1>Brink<span>fire</span></h1>
     <p class="sub">Round-based arena fights against bots that strafe, flank and punish sloppy peeks.</p>
+    <div class="seg" id="lang"><button type="button" data-v="en">English</button><button type="button" data-v="th">ไทย</button></div>
+    <div id="lvl"></div>
     <span class="lab">Mode</span><div class="seg" id="mode"></div>
     <span class="lab" id="maplab">Map</span><div class="seg" id="map"></div>
     <span class="lab">Primary</span><div class="seg" id="prim"></div>
@@ -258,12 +266,14 @@ input[type=range]{width:100%;accent-color:var(--coral);height:28px}
     <span class="lab">Utility</span><div class="seg" id="util"></div>
     <div class="autorow"><span class="lab">Auto shoot</span><div class="seg" id="autofire"></div></div>
     <span class="lab">Bot skill</span><div class="seg" id="diff"></div>
+    <div class="autorow"><span class="lab">Graphics</span><div class="seg" id="gfx"><button type="button" data-v="high">High</button><button type="button" data-v="low">Low</button></div></div>
     <div class="row"><label for="sens">Sensitivity</label><input type="range" id="sens" min="0.1" max="3" step="0.05"><span id="sensv"></span></div>
     <div class="row"><label for="fov">Field of view</label><input type="range" id="fov" min="65" max="105" step="1"><span id="fovv"></span></div>
     <div class="row"><label for="vol">Effects volume</label><input type="range" id="vol" min="0" max="1" step="0.05"><span id="volv"></span></div>
     <div class="row"><label for="music">Music volume</label><input type="range" id="music" min="0" max="1" step="0.05"><span id="musicv"></span></div>
     <div class="two"><button id="mute" type="button"></button><button id="keysbtn" type="button">Controls</button><button id="statsbtn" type="button">Stats</button></div>
     <span class="lab">Weapon colour</span><div class="seg" id="skin"></div>
+    <span class="lab">Your helmet (seen by friends and in the final replay)</span><div class="helmrow"><img id="helmpic" alt="" width="84" height="84"><div class="seg" id="helmet"></div></div>
     <div id="daily"></div>
     <div class="pin"><button id="play" type="button">Play</button></div>
     <button id="range" type="button">Practice range</button>
@@ -280,6 +290,7 @@ input[type=range]{width:100%;accent-color:var(--coral);height:28px}
     <div class="row"><label for="fov2">Field of view</label><input type="range" id="fov2" min="65" max="105" step="1"><span id="fovv2"></span></div>
     <div class="row"><label for="vol2">Effects volume</label><input type="range" id="vol2" min="0" max="1" step="0.05"><span id="volv2"></span></div>
     <div class="row"><label for="music2">Music volume</label><input type="range" id="music2" min="0" max="1" step="0.05"><span id="musicv2"></span></div>
+    <div class="autorow"><span class="lab">Graphics</span><div class="seg" id="gfx2"><button type="button" data-v="high">High</button><button type="button" data-v="low">Low</button></div></div>
     <div class="two" style="margin-top:10px"><button id="mute2" type="button"></button><button id="keys2" type="button">Controls</button></div>
     <div class="autorow"><span class="lab">Auto shoot</span><div class="seg" id="autofire2"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></div></div>
     <button class="big" id="resume" type="button">Resume</button>
@@ -310,7 +321,11 @@ input[type=range]{width:100%;accent-color:var(--coral);height:28px}
 </div>
 
 <div id="ctrl" class="ov" hidden style="z-index:40">
-  <div class="card"><h2>Controls</h2><p class="sub" id="cmsg">Choose an action, then press the new key.</p>
+  <div class="card"><h2>Controls and crosshair</h2><p class="sub" id="cmsg">Choose an action, then press the new key.</p>
+    <span class="lab">Crosshair color</span><div class="seg" id="chColor"><button type="button" data-v="white">White</button><button type="button" data-v="green">Green</button><button type="button" data-v="cyan">Cyan</button><button type="button" data-v="yellow">Yellow</button><button type="button" data-v="pink">Pink</button></div>
+    <span class="lab">Crosshair shape</span><div class="seg" id="chStyle"><button type="button" data-v="cross">Cross</button><button type="button" data-v="crossdot">Cross and dot</button><button type="button" data-v="dot">Dot</button></div>
+    <span class="lab">Crosshair size</span><div class="seg" id="chSize"><button type="button" data-v="small">Small</button><button type="button" data-v="normal">Normal</button><button type="button" data-v="large">Large</button></div>
+    <span class="lab">Keys</span>
     <div id="binds"></div>
     <p class="keys"><b>Gamepad</b> left stick move · right stick look · RT fire · LT aim or guard · A jump · B crouch or slide · X reload · Y next weapon · LB dash · RB item · press right stick melee · D-pad up inspect, left and right change weapons · Start pause</p>
     <div class="two" style="margin-top:12px"><button id="creset" type="button">Reset keys</button><button id="cdone" type="button">Done</button></div>
@@ -319,6 +334,7 @@ input[type=range]{width:100%;accent-color:var(--coral);height:28px}
 
 <div id="end" class="ov" hidden>
   <div class="card"><h2 id="endt">Victory</h2><p class="sub" id="ends"></p>
+    <p class="xp" id="endx"></p><p class="xp" id="endu"></p>
     <div class="grid" id="endg"></div>
     <button class="big" id="again" type="button">Play again</button>
     <div class="two" style="margin-top:10px"><button id="tomenu" type="button">Change loadout</button></div>
@@ -341,7 +357,7 @@ const lerpAng=(a,b,t)=>{let d=((b-a+Math.PI)%TAU+TAU)%TAU-Math.PI;return a+d*t;}
 const angDiff=(a,b)=>Math.abs(((b-a+Math.PI)%TAU+TAU)%TAU-Math.PI);
 
 /* ---------- settings ---------- */
-const S={mode:'duel',prim:'rifle',sec:'pistol',util:'frag',melee:'blade',diff:'normal',autofire:'on',smallMap:'courtyard',bigMap:'arena',sens:1,fov:85,vol:.8,music:.5,mute:false,skin:'standard',keys:{}};
+const S={mode:'duel',prim:'rifle',sec:'pistol',util:'frag',melee:'blade',diff:'normal',autofire:'on',smallMap:'courtyard',bigMap:'arena',sens:1,fov:85,vol:.8,music:.5,mute:false,skin:'standard',helmet:'striker',gfx:'high',lang:'en',chColor:'white',chStyle:'cross',chSize:'normal',keys:{}};
 let best={wins:0,matches:0,kills:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem('brinkfire.settings')||'{}'));Object.assign(best,JSON.parse(localStorage.getItem('brinkfire.best')||'{}'));}catch(e){}
 const save=()=>{try{localStorage.setItem('brinkfire.settings',JSON.stringify(S));localStorage.setItem('brinkfire.best',JSON.stringify(best));}catch(e){}};
@@ -394,12 +410,18 @@ function skyCanvas(){const cv=document.createElement('canvas');cv.width=1024;cv.
  for(let i=0;i<22;i++){const cx=Math.random()*1024,cy=rnd(90,205);for(let k=0;k<7;k++)puffAt(cx+(k-3)*11,cy-Math.sin(k/6*Math.PI)*9+rnd(-2,2),rnd(9,16));}
  return cv;}
 const SKY=new THREE.CanvasTexture(skyCanvas());SKY.encoding=THREE.sRGBEncoding;
-{const sky=new THREE.Mesh(new THREE.SphereGeometry(300,48,24),new THREE.MeshBasicMaterial({map:SKY,side:THREE.BackSide,fog:false,toneMapped:false}));scene.add(sky);}
+const skyMat=new THREE.MeshBasicMaterial({map:SKY,side:THREE.BackSide,fog:false,toneMapped:false});scene.add(new THREE.Mesh(new THREE.SphereGeometry(300,48,24),skyMat));
+function nightCanvas(){const cv=document.createElement('canvas');cv.width=1024;cv.height=512;const g=cv.getContext('2d'),gr=g.createLinearGradient(0,0,0,512);
+ gr.addColorStop(0,'#050a1c');gr.addColorStop(.36,'#121b3d');gr.addColorStop(.5,'#3b2a5c');gr.addColorStop(.53,'#181a2a');gr.addColorStop(1,'#0b0d16');g.fillStyle=gr;g.fillRect(0,0,1024,512);
+ for(let i=0;i<420;i++){g.fillStyle=`rgba(255,255,255,${rnd(.3,1)})`;g.fillRect(Math.random()*1024,Math.random()*230,rnd(.8,2),rnd(.8,2));}
+ g.fillStyle='#f4f0d8';g.beginPath();g.arc(760,95,22,0,TAU);g.fill();g.fillStyle='#0c1330';g.beginPath();g.arc(771,89,19,0,TAU);g.fill();
+ return cv;}
+const NIGHT=new THREE.CanvasTexture(nightCanvas());NIGHT.encoding=THREE.sRGBEncoding;
 // reflections for metal and glass come from this little studio
 {const env=new THREE.Scene();env.add(new THREE.Mesh(new THREE.SphereGeometry(50,32,16),new THREE.MeshBasicMaterial({map:SKY,side:THREE.BackSide})));
  for(const [c,x,y,z,w,h] of[[0xffffff,0,30,0,30,30],[0xffd9b0,-30,8,10,20,8],[0xb0d4ff,30,12,-10,14,10]]){const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));p.position.set(x,y,z);p.lookAt(0,0,0);env.add(p);}
  const pm=new THREE.PMREMGenerator(renderer);scene.environment=vmScene.environment=pm.fromScene(env,.03).texture;pm.dispose();}
-scene.add(new THREE.HemisphereLight(0xdcefff,0x8a8478,.55));
+const hemi=new THREE.HemisphereLight(0xdcefff,0x8a8478,.55);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff0d8,1.45);sun.position.set(-30,40,22);sun.castShadow=true;
 sun.shadow.mapSize.setScalar(PHONE?1024:2048);Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:1,far:120});sun.shadow.bias=-.0004;sun.shadow.normalBias=.09;
 scene.add(sun);
@@ -556,13 +578,14 @@ const MAPS={
  crossfire:{name:'Crossfire',half:18,boxes:()=>[[0,0,1.2,2.6,7,'wall'],[5,0,4,1.2,1,'cover'],[6,6,1.5,3,1.5,'wall'],[0,9,5,1.2,1,'cover'],[11,4,1,2.6,4,'cover'],[13,12,2,2,2,'crate'],[4,13,1.3,1.3,1.3,'crate']]},
  arena:{name:'Arena',half:35,boxes:()=>stairs([[0,0,8,3,8,'wall'],[10,8,4,1.2,1,'cover'],[16,4,2,5,2,'wall'],[6,14,2,2,2,'crate'],[7.7,14.3,1.3,1.3,1.3,'crate'],[6,14,1.3,1.3,1.3,'crate',2],
   [26,0,6,4,12,'wall'],[18,16,1,3,8,'cover'],[5,22,4,2.4,1,'cover'],[12,26,1,2.4,5,'cover'],[4,8,2,1.5,2,'crate'],[22,9,3,1.2,3,'cover'],[30,30,4,8,4,'wall'],[25,22,2,2,2,'crate'],[12,33,4,3,2,'wall']],9.5,6,3)},
+ rooftop:{name:'Night Rooftop',half:35,night:true,boxes:()=>[[0,0,9,3,5,'wall'],[12,9,4,1.2,2,'cover'],[20,3,2,1.2,5,'cover'],[7,17,3,2,3,'crate'],[18,19,5,5,5,'wall'],[3,27,6,1.2,1,'cover'],[27,12,3,3,3,'crate'],[13,28,1,2.6,5,'wall'],[29,29,4,7,4,'wall']]},
  towers:{name:'Towers',half:35,boxes:()=>stairs([[0,0,10,2,10,'cover'],[0,0,2,7,2,'wall'],[14,14,4,8,4,'wall'],[22,0,1,3,14,'wall'],[0,18,12,1.4,1,'cover'],[28,24,3,3,3,'crate'],[8,27,2,2,2,'crate'],[27,10,6,1.2,1,'cover'],[18,29,1,3,6,'cover']],8.5,4,4)}
 };
  MAPS.range={name:'Practice range',half:24,hidden:true,boxes:()=>[[17,15,4,5,4,'wall'],[9,17,1,1.2,5,'cover'],[13,8,2,2,2,'crate']]};
 const mapFor=m=>m==='duel'?S.smallMap:S.bigMap;
 const WAY=[],FFA_SP=[];
 /* ---------- jump pads, health pickups and moving platforms ---------- */
-const FEATURES={courtyard:{health:[[0,9],[0,-9]]},stacks:{pads:[[10,4],[-10,-4]]},crossfire:{movers:[[0,13,5]]},
+const FEATURES={rooftop:{pads:[[9,0],[-9,0],[24,24],[-24,-24]],health:[[0,20],[0,-20]]},courtyard:{health:[[0,9],[0,-9]]},stacks:{pads:[[10,4],[-10,-4]]},crossfire:{movers:[[0,13,5]]},
  arena:{pads:[[13,0],[-13,0],[0,18],[0,-18]],health:[[19,4],[-19,-4]]},towers:{movers:[[8,23,4],[-8,-23,4]],health:[[0,11],[0,-11]]}};
 let pads=[],packs=[],movers=[],mapClock=0;
 const MW=3,MH=1.2,MD=1.6;
@@ -607,11 +630,27 @@ function loadMap(id){
  const Q=M.boxes();Q.push([0,h-.5,h*2,6,1,'wall'],[h-.5,0,1,6,h*2,'wall']);
  const seen=new Set();
  for(const q of Q)for(const sx of[1,-1])for(const sz of[1,-1]){const x=q[0]*sx,z=q[1]*sz,k=x+','+z+','+(q[6]||0)+','+q[2];if(seen.has(k))continue;seen.add(k);addBox(x,z,q[2],q[3],q[4],q[5],q[6]||0,B);}
- B.flush(mapGroup);buildFeatures(id);
+ B.flush(mapGroup);setTheme(!!M.night);if(M.night)neon(h);buildFeatures(id);
  const step=h<25?3:5,n=Math.floor((h-3)/step)*step;
  WAY.length=0;for(let x=-n;x<=n;x+=step)for(let z=-n;z<=n;z+=step)if(!blocked(x,0,z,.7,1.8))WAY.push(new V3(x,0,z));
  FFA_SP.length=0;for(const [a,b] of[[0,.83],[0,-.83],[.83,.34],[-.83,-.34],[.83,-.57],[-.83,.57],[.4,0],[-.4,0],[.23,.6],[-.23,-.6],[.57,-.23],[-.57,.23]])if(!blocked(a*h,0,b*h,.7,1.8))FFA_SP.push(new V3(a*h,0,b*h));
  return true;
+}
+// day everywhere, except maps marked night
+let floorDay=null;
+function setTheme(night){
+ skyMat.map=night?NIGHT:SKY;scene.fog.color.setHex(night?0x1a1f3a:0xb8d4ee);
+ sun.color.setHex(night?0x8fa8ff:0xfff0d8);sun.intensity=night?.7:1.45;hemi.color.setHex(night?0x7d86ff:0xdcefff);hemi.groundColor.setHex(night?0x2a1c33:0x8a8478);hemi.intensity=night?.55:.55;
+ if(!floorDay)floorDay=MT.floor.color.clone();MT.floor.color.copy(floorDay);if(night)MT.floor.color.multiplyScalar(.45);
+ cityLook(night);
+}
+// glowing signs and roof lamps for the night map
+function neon(h){
+ const bar=(c,w,y,d,x,py,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,y,d),new THREE.MeshBasicMaterial({color:c,toneMapped:false}));o.position.set(x,py,z);mapGroup.add(o);};
+ const cols=[0xff4fd8,0x36e6ff,0xffd23f,0x8dff5a];
+ for(let i=-3;i<=3;i++){const at=i*h*.27,c=cols[(i+3)%4];
+  for(const s of[-1,1]){bar(c,5,.22,.06,at,4.4,s*(h-1.04));bar(c,.06,.22,5,s*(h-1.04),4.4,at);}}
+ for(const sx of[-1,1])for(const sz of[-1,1]){bar(0x36e6ff,.14,.06,9,sx*h*.45,.02,sz*h*.35);bar(0xff4fd8,9,.06,.14,sx*h*.3,.02,sz*h*.62);}
 }
 // the world beyond the walls: ground, towers with lit windows, cranes
 function city(){
@@ -630,7 +669,9 @@ function city(){
   const jib=(u,len,yy,th)=>B.put(boxG(len,th,th),crane,x+Math.cos(ry)*u,yy,z-Math.sin(ry)*u,0,ry);
   jib(9,28,H,.35);jib(8,26,H+1.4,.18);for(let u=-4;u<22;u+=2)jib(u,.12,H+.7,.12);B.put(boxG(3,1.4,1.4),roof,x-Math.cos(ry)*5,H+.2,z+Math.sin(ry)*5,0,ry);
   B.put(new THREE.CylinderGeometry(.04,.04,12,4),roof,x+Math.cos(ry)*19,H-6,z-Math.sin(ry)*19);}
- const g=new THREE.Group();B.flush(g,false);scene.add(g);}
+ const g=new THREE.Group();B.flush(g,false);scene.add(g);
+ cityLook=night=>{for(const m of towers){m.color.copy(lin(night?'#39415c':'#ffffff'));m.emissiveIntensity=night?.9:.22;}ground.color.copy(lin(night?'#2a2f42':'#8f98a3'));};}
+let cityLook=()=>{};
 city();
 const FLOOR={min:new V3(-500,-2,-500),max:new V3(500,0,500)};
 const blocked=(x,y,z,r,h)=>boxes.some(b=>x+r>b.min.x&&x-r<b.max.x&&z+r>b.min.z&&z-r<b.max.z&&y+h>b.min.y&&y<b.max.y-.001);
@@ -1165,6 +1206,7 @@ function kill(v,k,head,wk){
  if(NET.role==='guest')return;
  if(mode==='ffa'&&k&&k.kills>=match.target)endMatch(k.isPlayer,k);
  else if(mode==='duel'||mode==='squad')checkRound();
+ else if(mode==='surv'&&v.isPlayer)endMatch(false);
 }
 const _o=new V3(),_d=new V3(),_hc=new V3(),_hp=new V3();
 const used=(a,k)=>{if(a.isPlayer&&match&&match.used)match.used.add(k);if(a.isPlayer&&tut&&k==='rpg')tut.rocket=true;};
@@ -1172,11 +1214,11 @@ function shoot(a,d,k){
  used(a,k);
  if(d.proj){fireRocket(a);return;}
  eye(a,_o);fwd(a.yaw,a.pitch,_d);
- const sk=a.isPlayer||a.remote||a.perfect?1:SKILL[S.diff].spread;
+ const sk=a.isPlayer||a.remote||a.perfect?1:(a.sk||SKILL[S.diff]).spread;
  const hs=Math.hypot(a.vel.x,a.vel.z);
  let sp=(a.ads?d.ads:d.spread)*sk+a.bloom+(a.onGround?0:.03)+hs*.0025*(a.ads?.4:1);
  if(d.scope&&!a.ads)sp=d.spread;
- if(!a.isPlayer&&!a.remote&&!a.perfect&&Math.random()<SKILL[S.diff].miss){const r0=new V3(Math.cos(a.yaw),0,-Math.sin(a.yaw)),u0=new V3().crossVectors(r0,_d),m=rnd(.05,.12),th0=Math.random()*TAU;
+ if(!a.isPlayer&&!a.remote&&!a.perfect&&Math.random()<(a.sk||SKILL[S.diff]).miss){const r0=new V3(Math.cos(a.yaw),0,-Math.sin(a.yaw)),u0=new V3().crossVectors(r0,_d),m=rnd(.05,.12),th0=Math.random()*TAU;
   _d.addScaledVector(r0,Math.cos(th0)*m).addScaledVector(u0,Math.sin(th0)*m*.6).normalize();}
  const right=new V3(Math.cos(a.yaw),0,-Math.sin(a.yaw)),up=new V3().crossVectors(right,_d);
  const n=d.pellets||1;let hitAny=false;
@@ -1598,7 +1640,7 @@ function animInspect(p){
 const bitGeo=new THREE.BoxGeometry(1,1,1),coinGeo=new THREE.CylinderGeometry(.5,.5,.18,12);
 function bit(x,y,z,col,size,vel,life,grav=14,geo=bitGeo){const o=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:col,transparent:true}));o.position.set(x,y,z);o.scale.setScalar(size);scene.add(o);
  fx.push({o,t:0,life,k:'bit',vel,grav,spin:new V3(rnd(-9,9),rnd(-9,9),rnd(-9,9))});}
-function burst(p,n,cols,size,speed,up,life,grav,geo){for(let i=0;i<n;i++)bit(p.x+rnd(-.25,.25),p.y+rnd(.2,1.7),p.z+rnd(-.25,.25),pick(cols),rnd(size*.6,size*1.3),new V3(rnd(-speed,speed),rnd(up*.3,up),rnd(-speed,speed)),rnd(life*.6,life),grav,geo);}
+function burst(p,n,cols,size,speed,up,life,grav,geo){if(lowGfx())n=Math.ceil(n/2);for(let i=0;i<n;i++)bit(p.x+rnd(-.25,.25),p.y+rnd(.2,1.7),p.z+rnd(-.25,.25),pick(cols),rnd(size*.6,size*1.3),new V3(rnd(-speed,speed),rnd(up*.3,up),rnd(-speed,speed)),rnd(life*.6,life),grav,geo);}
 function ring(p,col,size,life,y=.08){const o=new THREE.Mesh(new THREE.RingGeometry(.8,1,40),new THREE.MeshBasicMaterial({color:col,transparent:true,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));o.rotation.x=-Math.PI/2;o.position.set(p.x,p.y+y,p.z);scene.add(o);fx.push({o,t:0,life,k:'ring',size});}
 function beam(p,col,r,h,life){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,16,1,true),new THREE.MeshBasicMaterial({color:col,transparent:true,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));o.position.set(p.x,p.y+h/2,p.z);scene.add(o);fx.push({o,t:0,life,k:'beam'});}
 function deathFx(v,k,wk){
@@ -1652,7 +1694,7 @@ const SKILL={easy:{react:1,err:.16,track:3,spread:3.2,head:.03,strafe:.5,miss:.6
 const PREF={burst:18,lmg:14,dmr:24,auto:8,rifle:16,smg:9,shotgun:5,sniper:28,pistol:12,revolver:14};
 function probeFree(a,dx,dz){const o=new V3(a.pos.x,a.pos.y+.75,a.pos.z),d=new V3(dx,0,dz);return rayMap(o,d,1.7)>=1.7;}
 function botThink(a,dt){
- const sk=SKILL[mode==='demo'?'normal':S.diff],ai=a.ai,style=a.style||PLAIN;
+ const sk=a.sk||SKILL[mode==='demo'?'normal':S.diff],ai=a.ai,style=a.style||PLAIN;
  const live=state==='live'||mode==='demo';
  if(!live){locomote(a,0,0,dt,false,false,false);return;}
  ai.think-=dt;
@@ -1737,7 +1779,7 @@ function animBot(a,dt){
 
 /* ---------- round / match ---------- */
 const MODES={duel:{allies:0,foes:1,target:5,label:'Duel'},squad:{allies:2,foes:3,target:4,label:'Squad'},ffa:{foes:5,target:15,label:'Free for all'},
- hold:{allies:2,foes:3,target:60,label:'Hold the point'},range:{allies:0,foes:0,target:0,label:'Practice range'}};
+ surv:{allies:0,foes:0,target:0,label:'Survival'},hold:{allies:2,foes:3,target:60,label:'Hold the point'},range:{allies:0,foes:0,target:0,label:'Practice range'}};
 /* ---------- hold the point ---------- */
 const HOLD_R=9,HOLD_TIME=300;
 let holdSpots=[];
@@ -1811,30 +1853,55 @@ const respawn=a=>mode==='ffa'?ffaSpawn(a):mode==='hold'?teamSpawn(a):rangeSpawn(
 const TIPS=()=>isTouch?'Scythe: tap Aim to lunge · Katana: stand in the red ring and hold Aim to bounce shots back · RPG: jump and shoot at your feet to reach the gold ring':
  'Scythe: right-click to lunge · Katana: stand in the red ring and hold right-click to bounce shots back · RPG: jump and shoot at your feet to reach the gold ring';
 
+/* ---------- survival: waves that get tougher ---------- */
+// from easy bots on the first wave to sharper than hard after the tenth
+function waveSkill(n){
+ const a=SKILL.easy,b=SKILL.hard,u=Math.min(1.25,(n-1)/9),m=(x,y)=>x+(y-x)*u,r=(x,y)=>[m(x[0],y[0]),m(x[1],y[1])];
+ return {react:Math.max(.18,m(a.react,b.react)),err:Math.max(.035,m(a.err,b.err)),track:m(a.track,b.track),spread:Math.max(1.1,m(a.spread,b.spread)),head:m(a.head,b.head),
+  strafe:m(a.strafe,b.strafe),miss:Math.max(.2,m(a.miss,b.miss)),speed:Math.min(1,m(a.speed,b.speed)),stop:r(a.stop,b.stop).map(v=>Math.max(.2,v)),go:r(a.go,b.go)};
+}
+function survWave(){
+ const n=++match.wave,p=player;
+ for(const a of actors)if(a!==p&&a.vis)scene.remove(a.vis.g);actors=[p];spec.t=null;
+ const names=shuffled(NAMES),looks=lookDealer(false),sk=waveSkill(n);
+ for(let i=0;i<Math.min(8,2+Math.floor((n-1)*.8));i++){
+  const b=makeActor({team:1,name:names[i],look:looks(),style:pick(STYLES),sk,slots:loadout(pick(['rifle','smg','shotgun','sniper','burst','lmg','dmr']),pick(['pistol','revolver','auto']),'frag')});
+  actors.push(b);ffaSpawn(b);b.hp=Math.min(100,64+n*6);}
+ REC.length=0;banner(`Wave ${n}`,`${actors.length-1} enemies`,2.2);tone(440,.3,.2,'square',880);
+}
+function survTick(dt){
+ if(match.waveT>0){match.waveT-=dt;if(match.waveT<=0)survWave();return;}
+ if(actors.some(a=>a!==player&&a.alive))return;
+ match.waveT=4;const p=player;p.hp=Math.min(100,p.hp+40);for(const s of p.slots){if(s.d.mag)s.ammo=s.d.mag;if(s.d.util)s.count=s.d.count;}
+ banner(`Wave ${match.wave} cleared`,'Health and ammo topped up',2.6);tone(660,.3,.2,'triangle',1320);
+}
+
 function startMatch(practice,teach){
  tut=null;$('tut').hidden=true;
+ if(practice!==true&&S.mode==='surv'&&NET.role){openLobby();lobbyText('Survival is for one player. Leave the group or pick another mode.');return;}
  audioOn();clearActors();clearTransient();
  mode=practice===true?'range':S.mode;const M=MODES[mode];loadMap(mode==='range'?'range':mapFor(mode));
  match={target:M.target,score:[0,0],round:0,time:0,zoneR:0,phaseT:0,stats:null,used:new Set()};
  const names=NAMES.slice().sort(()=>Math.random()-.5);
- player=makeActor({isPlayer:true,name:'You',team:0,slots:loadout(S.prim,S.sec,S.util,S.melee)});actors.push(player);
+ player=makeActor({isPlayer:true,name:'You',team:0,look:mode==='range'?null:myLook(),slots:loadout(S.prim,S.sec,S.util,S.melee)});actors.push(player);
  const all=['rifle','smg','shotgun','sniper','burst','lmg','dmr'],prims=[],secs=[],styles=[];
  const deal=(bag,from)=>{if(!bag.length)bag.push(...shuffled(from));return bag.pop();};
  prims.push(...shuffled(all.filter(k=>k!==S.prim)));
  const looks=mode==='range'?()=>null:lookDealer(mode==='ffa');
  const bot=(team)=>makeActor({team,name:names.pop(),look:looks(),style:deal(styles,STYLES),slots:loadout(deal(prims,all),deal(secs,['pistol','revolver','auto']),Math.random()<.5?'frag':'med')});
  const mates=NET.role==='host'&&mode!=='range'?netSeat():[];
- for(const c of mates){const a=makeActor({team:c.team,name:c.label,look:looks(),slots:loadout(c.load.prim,c.load.sec,c.load.util,c.load.melee)});a.remote=newInput();c.actor=a;actors.push(a);}
+ for(const c of mates){const a=makeActor({team:c.team,name:c.label,look:Object.assign(looks(),{hat:c.load.helmet}),slots:loadout(c.load.prim,c.load.sec,c.load.util,c.load.melee)});a.remote=newInput();c.actor=a;actors.push(a);}
  const on=t=>actors.filter(a=>a.team===t).length;
  resetFeatures();rangeMarks.visible=mode==='range';$('app').classList.toggle('range',mode==='range');
  if(mode==='range'){rangeSetup();setState('live');loT=0;if(teach||!best.tutorial)lesson(0);else banner('Practice range','Try your moves. Nothing here can knock you out.',3);}
+ else if(mode==='surv'){match.wave=0;match.waveT=3;ffaSpawn(player);setState('live');loT=6;banner('Survival',best.surv?`Your best: wave ${best.surv}`:'Hold out as long as you can.',2.6);}
  else if(mode==='ffa'){for(let i=mates.length;i<M.foes;i++)actors.push(bot(20+i));for(const a of actors)ffaSpawn(a);match.time=240;loT=6;setState('live');banner('Free for all',`First to ${M.target} eliminations`,2.2);}
  else{const size=M.allies+1,foes=mode==='duel'?1:M.foes;for(let i=on(0);i<size;i++)actors.push(bot(0));for(let i=on(1);i<foes;i++)actors.push(bot(1));
   if(mode==='hold'){match.round=1;match.time=HOLD_TIME;for(const a of actors)teamSpawn(a);holdSpots=WAY.filter(w=>Math.hypot(w.x,w.z)<HOLD_R-1.5);setState('countdown');match.phaseT=6;banner('Hold the point',`Have more players in the ring than the enemy. First to ${M.target}.`,3.5);}
   else newRound();}
  buildVM();buildSlots();renderPips();
  matchScreen();
- $('na').textContent=mode==='ffa'?'You':mode==='range'?'Downed':'Blue';$('nb').textContent=mode==='ffa'?'Leader':mode==='range'?'Practice':'Coral';
+ $('na').textContent=mode==='ffa'?'You':mode==='range'?'Downed':mode==='surv'?'Wave':'Blue';$('nb').textContent=mode==='ffa'?'Leader':mode==='range'?'Practice':mode==='surv'?'Enemies':'Coral';
  camera.fov=S.fov;camera.updateProjectionMatrix();
  if(NET.role==='host'&&mode!=='range')netBegin();
  lockPointer();
@@ -1865,16 +1932,20 @@ function endMatch(win,who){
  banner(win?'Victory':'Defeat',win?'Well played':'Run it back',2.5);
 }
 function showEnd(){
- const p=player,win=match.win,had=Object.keys(SKINS).filter(skinOk);best.matches++;if(win)best.wins++;best.kills=Math.max(best.kills,p.kills);save();
+ const p=player,win=match.win,surv=mode==='surv',had=Object.keys(SKINS).filter(skinOk),hadH=Object.keys(HELMET_LEVEL).filter(helmetOk);if(!surv){best.matches++;if(win)best.wins++;}else{match.record=match.wave>(best.surv||0);best.surv=Math.max(best.surv||0,match.wave);}
+ const lv0=level(),gain=surv?match.wave*20+p.kills*12:60+p.kills*12+(win?100:0)+Math.round(p.dmg/20);best.xp=(best.xp||0)+gain;best.kills=Math.max(best.kills,p.kills);save();
  if(win){track('win');if(mode==='hold')track('hold');if(mode==='duel'&&match.used&&match.used.size===1&&match.used.has('pistol'))track('pistol');}
  const fresh=Object.keys(SKINS).filter(k=>skinOk(k)&&!had.includes(k));
- $('endt').textContent=win?'Victory':'Defeat';$('endt').style.color=win?'var(--blue)':'var(--coral)';
- $('ends').textContent=mode==='ffa'?`${MODES.ffa.label}: you finished with ${p.kills} eliminations.`:`${MODES[mode].label}: final score ${Math.floor(match.score[0])} – ${Math.floor(match.score[1])}.`;
+ $('endt').textContent=surv?'Run over':win?'Victory':'Defeat';$('endt').style.color=win?'var(--blue)':'var(--coral)';
+ $('ends').textContent=surv?(match.record?`You reached wave ${match.wave}. New best!`:`You reached wave ${match.wave}. Best: ${best.surv}.`):mode==='ffa'?`${MODES.ffa.label}: you finished with ${p.kills} eliminations.`:`${MODES[mode].label}: final score ${Math.floor(match.score[0])} – ${Math.floor(match.score[1])}.`;
  const acc=p.shots?Math.round(p.hits/p.shots*100):0;
  const cells=[[p.kills,'Eliminations'],[p.deaths,'Deaths'],[Math.round(p.dmg),'Damage'],[acc+'%','Accuracy'],[p.heads,'Headshots'],[(p.kills/Math.max(1,p.deaths)).toFixed(2),'K/D']];
  $('endg').innerHTML=cells.map(c=>`<div><b>${c[0]}</b><span>${c[1]}</span></div>`).join('');
  $('again').hidden=NET.role==='guest';$('tomenu').textContent=NET.role==='guest'?'Leave group':NET.role==='host'?'Back to group':'Change loadout';
- if(fresh.length)$('ends').textContent+=` New weapon colour unlocked: ${SKINS[fresh[0]].name}!`;
+ $('endx').textContent=`+${gain} XP · Level ${level()}`+(level()>lv0?' · Level up!':'');
+ const freshH=Object.keys(HELMET_LEVEL).filter(h=>helmetOk(h)&&!hadH.includes(h));
+ const got=[...fresh.map(k=>SKINS[k].name+' weapon colour'),...freshH.map(h=>h[0].toUpperCase()+h.slice(1)+' helmet')];
+ $('endu').textContent=got.length?'Unlocked: '+got.join(', '):'';
  if(NET.role==='guest')$('ends').textContent+=' Waiting for the leader to start again.';
  $('end').hidden=false;$('hud').hidden=true;$('spec').hidden=true;$('lo').hidden=true;$('touch').hidden=true;unlockPointer();
 }
@@ -2025,8 +2096,14 @@ $('tutbtn').onclick=()=>{if(NET.role){openLobby();return;}startMatch(true,true);
 $('play').onclick=()=>{if(NET.role==='guest'){openLobby();return;}if(isTouch&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});startMatch();};
 
 /* ---------- unlocks and daily challenges ---------- */
-const SKINS={standard:{name:'Standard',wins:0},crimson:{name:'Crimson',wins:5,col:'#c22b3c'},gold:{name:'Gold',wins:20,col:'#e0ab2e'}};
-const skinOk=k=>SKINS[k]&&best.wins>=SKINS[k].wins;
+const SKINS={standard:{name:'Standard',wins:0},crimson:{name:'Crimson',wins:5,col:'#c22b3c'},gold:{name:'Gold',wins:20,col:'#e0ab2e'},
+ azure:{name:'Azure',level:2,col:'#2f8fe0'},emerald:{name:'Emerald',level:4,col:'#1f9d62'},violet:{name:'Violet',level:7,col:'#7b4dd6'},obsidian:{name:'Obsidian',level:10,col:'#1b1e24'}};
+const levelAt=l=>75*l*(l-1); // total XP needed to reach a level: 150, 450, 900, 1500 ...
+const level=()=>Math.floor((1+Math.sqrt(1+4*(best.xp||0)/75))/2);
+const skinOk=k=>{const c=SKINS[k];return !!c&&(c.level?level()>=c.level:best.wins>=c.wins);};
+const HELMET_LEVEL={striker:1,knight:2,racer:3,pilot:4,gladiator:5,viking:6,diver:7,nightops:8,astronaut:9,samurai:10,wolf:11,cyclops:12,juggernaut:13,dragon:15};
+const helmetOk=h=>Object.prototype.hasOwnProperty.call(HELMET_LEVEL,h)&&level()>=HELMET_LEVEL[h];
+const myLook=()=>({hat:helmetOk(S.helmet)?S.helmet:'striker',extra:'none',width:1,accent:0xffc53a,color:null});
 const skinMats={};
 // recolour the body of the weapon in your hands
 function paint(model,k){
@@ -2052,24 +2129,42 @@ function track(id,n=1){
   g.got=Math.min(need,g.got+n);if(g.got>=need){best.done=(best.done||0)+1;banner('Challenge complete',text,2.4);tone(660,.2,.2,'triangle',1320);}
   save();}
 }
+// a little picture of the helmet, drawn once for each one
+const helmPics={};let helmR=null;
+function helmetPic(id){
+ if(helmPics[id])return helmPics[id];
+ try{
+  if(!helmR){helmR=new THREE.WebGLRenderer({antialias:true,alpha:true});helmR.setSize(128,128);helmR.outputEncoding=THREE.sRGBEncoding;}
+  const T=kit(TEAMC[0]),sc=new THREE.Scene(),g=new THREE.Group(),B=builder(),box=(m,w,h,d,x,y,z,rx=0,ry=0,rz=0)=>B.put(chamfer(w,h,d,Math.min(w,h,d)*.18),m,x,y,z,rx,ry,rz);
+  headGear(id,box,T,kit(0xffc53a).main);B.flush(g,false);g.rotation.y=Math.PI+.55;sc.add(g);
+  sc.add(new THREE.HemisphereLight(0xffffff,0x555a66,.9));const d=new THREE.DirectionalLight(0xffffff,.8);d.position.set(1,2,2);sc.add(d);
+  const cam=new THREE.PerspectiveCamera(32,1,.1,10);cam.position.set(0,.3,1.45);cam.lookAt(0,.07,0);helmR.render(sc,cam);
+  return helmPics[id]=helmR.domElement.toDataURL();
+ }catch(e){return '';}
+}
 function syncRewards(){
  if(!skinOk(S.skin))S.skin='standard';
- $('skin').innerHTML=Object.entries(SKINS).map(([id,c])=>`<button type="button" data-v="${id}" aria-pressed="${id===S.skin}"${skinOk(id)?'':' disabled'}>${c.name}${skinOk(id)?'':` · ${c.wins} wins`}</button>`).join('');
+ $('skin').innerHTML=Object.entries(SKINS).map(([id,c])=>`<button type="button" data-v="${id}" aria-pressed="${id===S.skin}"${skinOk(id)?'':' disabled'}>${c.name}${skinOk(id)?'':c.level?` · level ${c.level}`:` · ${c.wins} wins`}</button>`).join('');
+ if(!helmetOk(S.helmet))S.helmet='striker';
+ $('helmet').innerHTML=Object.entries(HELMET_LEVEL).map(([id,l])=>`<button type="button" data-v="${id}" aria-pressed="${id===S.helmet}"${helmetOk(id)?'':' disabled'}>${id[0].toUpperCase()+id.slice(1)}${helmetOk(id)?'':` · level ${l}`}</button>`).join('');
+ $('helmpic').src=helmetPic(S.helmet);
+ const lv=level(),from_=levelAt(lv),to=levelAt(lv+1),xp=best.xp||0;$('lvl').innerHTML=`<b>Level ${lv}</b><i><u style="width:${Math.round((xp-from_)/(to-from_)*100)}%"></u></i><span>${to-xp} XP to level ${lv+1}</span>`;
  $('daily').innerHTML=`<span class="lab">Today's challenges${best.done?` · ${best.done} completed so far`:''}</span>`+daily().map(g=>{const [need,text]=GOALS[g.id];return `<p class="goal${g.got>=need?' ok':''}">${g.got>=need?'✓ ':''}${text}<b>${Math.floor(g.got)}/${need}</b></p>`;}).join('');
 }
 function openStats(){
  const use=Object.entries(best.use||{}).sort((a,b)=>b[1]-a[1]),m=best.matches||0;
- const cells=[[best.wins||0,'Wins'],[m,'Matches'],[m?Math.round((best.wins||0)/m*100)+'%':'–','Win rate'],[use[0]?use[0][0]:'–','Favorite weapon'],[best.streak||0,'Best streak'],[best.kills||0,'Best in one match'],
+ const cells=[[level(),'Level'],[best.surv||0,'Best survival wave'],[best.xp||0,'Total XP'],[best.wins||0,'Wins'],[m,'Matches'],[m?Math.round((best.wins||0)/m*100)+'%':'–','Win rate'],[use[0]?use[0][0]:'–','Favorite weapon'],[best.streak||0,'Best streak'],[best.kills||0,'Best in one match'],
   [best.elims||0,'Eliminations'],[best.heads||0,'Headshots'],[best.done||0,'Challenges done']];
  $('statg').innerHTML=cells.map(c=>`<div><b${String(c[0]).length>7?' style="font-size:18px"':''}>${esc(c[0])}</b><span>${c[1]}</span></div>`).join('');
  $('statw').textContent=use.length?'Eliminations by weapon: '+use.slice(0,5).map(([n,c])=>`${n} ${c}`).join(' · '):'Weapon and streak numbers start counting from your next match.';
  $('stats').hidden=false;
 }
 $('statsbtn').addEventListener('click',openStats);$('sdone').addEventListener('click',()=>{$('stats').hidden=true;});
+$('helmet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;S.helmet=b.dataset.v;syncRewards();save();snap();});
 $('skin').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;S.skin=b.dataset.v;syncRewards();save();snap();});
 
 /* ---------- menu ---------- */
-const OPTS={mode:[['duel','Duel 1v1'],['squad','Squad 3v3'],['ffa','Free for all'],['hold','Hold the point']],prim:[['rifle','Rifle'],['smg','SMG'],['shotgun','Shotgun'],['sniper','Sniper'],['burst','Burst'],['lmg','LMG'],['dmr','Marksman'],['rpg','RPG']],
+const OPTS={mode:[['duel','Duel 1v1'],['squad','Squad 3v3'],['ffa','Free for all'],['hold','Hold the point'],['surv','Survival']],prim:[['rifle','Rifle'],['smg','SMG'],['shotgun','Shotgun'],['sniper','Sniper'],['burst','Burst'],['lmg','LMG'],['dmr','Marksman'],['rpg','RPG']],
  sec:[['pistol','Pistol'],['revolver','Revolver'],['auto','Auto Pistol']],util:[['frag','Frag ×2'],['med','Medkit'],['molotov','Molotov'],['smoke','Smoke'],['flash','Flash'],['freeze','Freeze'],['sticky','Sticky'],['impulse','Impulse ×3']],autofire:[['on','On'],['off','Off']],melee:[['blade','Blade'],['scythe','Scythe · movement'],['katana','Katana · reflect']],diff:[['easy','Easy'],['normal','Normal'],['hard','Hard']]};
 for(const k in OPTS){const el=$(k);el.innerHTML=OPTS[k].map(([v,l])=>`<button type="button" data-v="${v}" id="${k}-${v}">${l}</button>`).join('');
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[k]=b.dataset.v;syncMenu();save();snap();});}
@@ -2095,6 +2190,7 @@ function syncSettings(){
   for(const n of['','2']){$(id+n).value=v;$(label+n).textContent=text;}
  for(const id of['mute','mute2'])$(id).textContent=S.mute?'Sound is off · turn on':'Mute sound';
  for(const b of $('autofire2').children)b.setAttribute('aria-pressed',String(b.dataset.v===S.autofire));
+ syncPrefs();
 }
 function changed(){syncSettings();setVolume();save();snap();}
 for(const n of['','2']){
@@ -2109,6 +2205,112 @@ $('autofire2').addEventListener('click',e=>{const b=e.target.closest('button');i
 const hot=window.claude&&window.claude.hot;
 function snap(){if(hot&&hot.snapshot)hot.snapshot(()=>({S}));}
 
+/* ---------- graphics, crosshair and other preferences ---------- */
+const CH_SIZE={small:5,normal:9,large:15},CH_COLOR={white:'#ffffff',green:'#4dff6a',cyan:'#36e6ff',yellow:'#ffe24a',pink:'#ff4fd8'};
+const lowGfx=()=>S.gfx==='low';
+// Low: no shadows, fewer pixels and half the sparks
+function applyGfx(){const low=lowGfx();sun.castShadow=!low;renderer.setPixelRatio(low?Math.min(devicePixelRatio,1)*.7:Math.min(devicePixelRatio,PHONE?1.4:1.75));resize();}
+const PREFS=[['lang','lang'],['gfx','gfx'],['gfx2','gfx'],['chColor','chColor'],['chStyle','chStyle'],['chSize','chSize']];
+function syncPrefs(){
+ for(const [id,key] of PREFS)for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.v===S[key]));
+ const x=$('cross');x.style.setProperty('--ch',CH_COLOR[S.chColor]||'#fff');x.classList.toggle('wdot',S.chStyle==='crossdot');x.classList.toggle('dotonly',S.chStyle==='dot');
+}
+for(const [id,key] of PREFS)$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset.v;if(key==='gfx')applyGfx();if(key==='lang')sayTree($('app'));syncPrefs();save();snap();});
+
+/* ---------- radar: your team and the capture point ---------- */
+function drawRadar(p){
+ const el=$('radar'),on=(mode==='squad'||mode==='hold')&&p.alive;el.hidden=!on;if(!on)return;
+ const g=el.getContext('2d'),c=66,k=58/45,cos=Math.cos(p.yaw),sin=Math.sin(p.yaw);g.clearRect(0,0,132,132);
+ // turned so that the way you face is up
+ const at=(x,z)=>{const dx=x-p.pos.x,dz=z-p.pos.z;let sx=(dx*cos-dz*sin)*k,sy=(dx*sin+dz*cos)*k;const d=Math.hypot(sx,sy);if(d>58){sx*=58/d;sy*=58/d;}return [c+sx,c+sy];};
+ g.strokeStyle='rgba(255,255,255,.3)';g.lineWidth=1.5;g.beginPath();[[-HALF,-HALF],[HALF,-HALF],[HALF,HALF],[-HALF,HALF]].forEach(([x,z],i)=>{const dx=x-p.pos.x,dz=z-p.pos.z,px=c+(dx*cos-dz*sin)*k,py=c+(dx*sin+dz*cos)*k;i?g.lineTo(px,py):g.moveTo(px,py);});g.closePath();g.stroke();
+ if(mode==='hold'){const [x,y]=at(0,0),h=holder();g.strokeStyle=h===0?'#3d8bff':h===1?'#ff5a3c':h===-1?'#ffc53a':'#ffffff';g.lineWidth=3;g.beginPath();g.arc(x,y,Math.max(6,HOLD_R*k),0,TAU);g.stroke();}
+ for(const a of actors){if(a===p||!a.alive||a.team!==p.team)continue;const [x,y]=at(a.pos.x,a.pos.z);g.fillStyle=p.team?'#ff7a60':'#5da0ff';g.beginPath();g.arc(x,y,5,0,TAU);g.fill();g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke();}
+ g.fillStyle='#fff';g.beginPath();g.moveTo(c,c-8);g.lineTo(c+6,c+6);g.lineTo(c,c+3);g.lineTo(c-6,c+6);g.closePath();g.fill();
+}
+
+/* ---------- Thai ---------- */
+// the game is written in English; this swaps the words on screen as they appear
+const TH={
+'Loading the arena…':'กำลังโหลดสนาม…','Round-based arena fights against bots that strafe, flank and punish sloppy peeks.':'ต่อสู้เป็นรอบในสนามกับบอทที่หลบซ้ายขวา อ้อมหลัง และลงโทษคนที่โผล่ไม่ระวัง',
+'Mode':'โหมด','Duel 1v1':'ดวล 1 ต่อ 1','Squad 3v3':'ทีม 3 ต่อ 3','Free for all':'ตัวใครตัวมัน','Hold the point':'ยึดจุด','Survival':'เอาชีวิตรอด','Duel':'ดวล','Squad':'ทีม',
+'Map':'แผนที่','Map (small, for 1v1)':'แผนที่ (เล็ก สำหรับ 1 ต่อ 1)','Map (big, for 3 or more opponents)':'แผนที่ (ใหญ่ สำหรับคู่ต่อสู้ 3 คนขึ้นไป)',
+'Courtyard':'ลานกว้าง','Stacks':'กองตู้','Crossfire':'ยิงไขว้','Arena':'สนามใหญ่','Towers':'หอคอย','Night Rooftop':'ดาดฟ้ายามค่ำ','Practice range':'สนามฝึกซ้อม',
+'Primary':'อาวุธหลัก','Secondary':'อาวุธรอง','Melee':'ระยะประชิด','Utility':'อุปกรณ์','Damage':'ดาเมจ','Fire rate':'อัตรายิง','Range':'ระยะ','Handling':'ความคล่อง',
+'Rifle':'ปืนไรเฟิล','SMG':'ปืนกลมือ','Shotgun':'ปืนลูกซอง','Sniper':'ปืนซุ่มยิง','Burst':'ปืนยิงชุด','LMG':'ปืนกลเบา','Marksman':'ปืนแม่นระยะ','RPG':'RPG','Pistol':'ปืนพก','Revolver':'ปืนลูกโม่','Auto Pistol':'ปืนพกออโต้',
+'Blade':'มีด','Scythe':'เคียว','Katana':'คาตานะ','Scythe · movement':'เคียว · เคลื่อนที่','Katana · reflect':'คาตานะ · สะท้อนกระสุน',
+'Frag':'ระเบิด','Frag ×2':'ระเบิด ×2','Medkit':'ชุดปฐมพยาบาล','Molotov':'ระเบิดเพลิง','Smoke':'ควัน','Flash':'แฟลช','Freeze':'แช่แข็ง','Sticky':'ระเบิดกาว','Impulse':'ระเบิดแรงผลัก','Impulse ×3':'ระเบิดแรงผลัก ×3',
+'Auto shoot':'ยิงอัตโนมัติ','On':'เปิด','Off':'ปิด','Bot skill':'ฝีมือบอท','Easy':'ง่าย','Normal':'ปกติ','Hard':'ยาก','Graphics':'ภาพกราฟิก','High':'สูง','Low':'ต่ำ',
+'Sensitivity':'ความไวเมาส์','Field of view':'มุมมองภาพ','Effects volume':'เสียงเอฟเฟกต์','Music volume':'เสียงดนตรี','Mute sound':'ปิดเสียง','Sound is off · turn on':'เสียงปิดอยู่ · เปิด','Controls':'ปุ่มควบคุม','Stats':'สถิติ',
+'Weapon colour':'สีอาวุธ','Your helmet (seen by friends and in the final replay)':'หมวกของคุณ (เพื่อนเห็น และเห็นในรีเพลย์)',
+'Standard':'มาตรฐาน','Crimson':'แดงเลือด','Gold':'ทอง','Azure':'ฟ้า','Emerald':'มรกต','Violet':'ม่วง','Obsidian':'ดำออบซิเดียน',
+'Striker':'สไตรเกอร์','Knight':'อัศวิน','Racer':'นักแข่ง','Pilot':'นักบิน','Gladiator':'กลาดิเอเตอร์','Viking':'ไวกิ้ง','Diver':'นักดำน้ำ','Nightops':'หน่วยกลางคืน','Astronaut':'นักบินอวกาศ','Samurai':'ซามูไร','Wolf':'หมาป่า','Cyclops':'ตาเดียว','Juggernaut':'เกราะหนัก','Dragon':'มังกร',
+'Play':'เล่น','Tutorial':'สอนเล่น','New here? Start the tutorial':'เพิ่งมาใหม่? เริ่มบทสอนเล่น','Play with friends':'เล่นกับเพื่อน',
+'move ·':'เดิน ·','Mouse':'เมาส์','aim,':'เล็ง','left':'คลิกซ้าย','fire,':'ยิง','right':'คลิกขวา','aim down sights ·':'ส่องศูนย์ ·','jump ·':'กระโดด ·','or':'หรือ','crouch, slide while running ·':'ย่อ / สไลด์ตอนวิ่ง ·','dash ·':'พุ่ง ·','reload ·':'บรรจุกระสุน ·','inspect weapon ·':'ดูอาวุธ ·','change loadout at round start ·':'เปลี่ยนอาวุธตอนเริ่มรอบ ·','or wheel switch ·':'หรือลูกกลิ้ง สลับอาวุธ ·','quick melee ·':'ฟันเร็ว ·',': shoot at your feet to launch you':': ยิงที่เท้าเพื่อดีดตัวขึ้น',
+"Today's challenges":'ภารกิจวันนี้','Win a duel using only the pistol':'ชนะดวลโดยใช้ปืนพกอย่างเดียว','Get 5 headshots':'ยิงหัวให้ได้ 5 ครั้ง','Get 15 eliminations':'กำจัดให้ได้ 15 ครั้ง','Get 3 melee eliminations':'กำจัดด้วยอาวุธประชิด 3 ครั้ง','Get 2 eliminations with a throwable or the RPG':'กำจัด 2 ครั้งด้วยระเบิดหรือ RPG','Deal 1000 damage':'ทำดาเมจ 1000','Win 2 matches':'ชนะ 2 แมตช์','Win a Hold the point match':'ชนะโหมดยึดจุด 1 ครั้ง',
+'Paused':'หยุดชั่วคราว','The match is frozen.':'เกมหยุดอยู่','The match keeps going for your group.':'เกมยังดำเนินต่อสำหรับกลุ่มของคุณ','Resume':'เล่นต่อ','Quit to menu':'กลับเมนู',
+'Your group':'กลุ่มของคุณ','Copy link':'คัดลอกลิงก์','Copied':'คัดลอกแล้ว','Share':'แชร์','Start match':'เริ่มแมตช์','Restart match':'เริ่มใหม่','Join the group':'เข้าร่วมกลุ่ม','Back':'ย้อนกลับ','Leave group':'ออกจากกลุ่ม','Back to group':'กลับไปที่กลุ่ม',
+'Friends play: on your team':'เพื่อนอยู่ทีมเดียวกับคุณ','Friends play: split across teams':'เพื่อนแบ่งไปคนละทีม','You (leader)':'คุณ (หัวหน้ากลุ่ม)',
+'You were invited to a Brinkfire group. Pick your weapons on the menu, then join.':'คุณได้รับเชิญเข้ากลุ่ม Brinkfire เลือกอาวุธในเมนูแล้วกดเข้าร่วม','You are in. The leader starts the match.':'เข้ากลุ่มแล้ว รอหัวหน้ากลุ่มเริ่มแมตช์','Creating your group…':'กำลังสร้างกลุ่ม…','Joining…':'กำลังเข้าร่วม…',
+'Survival is for one player. Leave the group or pick another mode.':'โหมดเอาชีวิตรอดเล่นได้คนเดียว ออกจากกลุ่มหรือเลือกโหมดอื่น',
+'Group play does not work inside Claude. Open the game from its web page to play with friends.':'เล่นเป็นกลุ่มใน Claude ไม่ได้ เปิดเกมจากหน้าเว็บเพื่อเล่นกับเพื่อน','Group play could not load. Check your connection and reload.':'โหลดระบบกลุ่มไม่ได้ ตรวจอินเทอร์เน็ตแล้วโหลดใหม่','Could not create the group. Check your connection and try again.':'สร้างกลุ่มไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่','Could not reach the leader. Ask if the group is still open, or try another network.':'ติดต่อหัวหน้ากลุ่มไม่ได้ ถามว่ากลุ่มยังเปิดอยู่ไหม หรือลองเครือข่ายอื่น','Could not join. The group may be closed.':'เข้าร่วมไม่ได้ กลุ่มอาจปิดแล้ว','The leader closed the group.':'หัวหน้าปิดกลุ่มแล้ว','The connection to the leader was lost.':'หลุดการเชื่อมต่อกับหัวหน้ากลุ่ม','That group is full.':'กลุ่มเต็มแล้ว','This match is full. You join the next one.':'แมตช์นี้เต็ม คุณจะได้เล่นแมตช์ถัดไป',
+'Your stats':'สถิติของคุณ','Saved in this browser.':'บันทึกไว้ในเบราว์เซอร์นี้','Done':'เสร็จ','Level':'เลเวล','Best survival wave':'เวฟสูงสุด','Total XP':'XP รวม','Wins':'ชนะ','Matches':'แมตช์','Win rate':'อัตราชนะ','Favorite weapon':'อาวุธโปรด','Best streak':'สตรีคสูงสุด','Best in one match':'มากสุดใน 1 แมตช์','Eliminations':'กำจัด','Headshots':'ยิงหัว','Challenges done':'ภารกิจสำเร็จ','Deaths':'ตาย','Accuracy':'ความแม่น','K/D':'K/D','Weapon and streak numbers start counting from your next match.':'สถิติอาวุธและสตรีคจะเริ่มนับจากแมตช์ถัดไป',
+'Controls and crosshair':'ปุ่มควบคุมและเป้าเล็ง','Crosshair color':'สีเป้าเล็ง','Crosshair shape':'รูปเป้าเล็ง','Crosshair size':'ขนาดเป้าเล็ง','Keys':'ปุ่มคีย์บอร์ด','White':'ขาว','Green':'เขียว','Cyan':'ฟ้า','Yellow':'เหลือง','Pink':'ชมพู','Cross':'กากบาท','Cross and dot':'กากบาทและจุด','Dot':'จุด','Small':'เล็ก','Large':'ใหญ่',
+'Choose an action, then press the new key.':'เลือกการกระทำ แล้วกดปุ่มใหม่','Press a key (Esc cancels).':'กดปุ่ม (Esc ยกเลิก)','Saved.':'บันทึกแล้ว','Cancelled.':'ยกเลิกแล้ว','press…':'กดปุ่ม…','Reset keys':'คืนค่าปุ่ม',
+'Forward':'เดินหน้า','Jump':'กระโดด','Crouch':'ย่อ','Dash':'พุ่ง','Reload':'บรรจุกระสุน','Inspect':'ดูอาวุธ','Use item':'ใช้ของ','Mute':'ปิดเสียง','Weapon 1':'อาวุธ 1','Weapon 2':'อาวุธ 2','Weapon 3':'อาวุธ 3','Weapon 4':'อาวุธ 4','New primary':'เปลี่ยนอาวุธหลัก','New sidearm':'เปลี่ยนอาวุธรอง','New utility':'เปลี่ยนอุปกรณ์','New melee':'เปลี่ยนอาวุธประชิด',
+'Gamepad':'จอยเกม','left stick move · right stick look · RT fire · LT aim or guard · A jump · B crouch or slide · X reload · Y next weapon · LB dash · RB item · press right stick melee · D-pad up inspect, left and right change weapons · Start pause':'ก้านซ้ายเดิน · ก้านขวามอง · RT ยิง · LT เล็งหรือตั้งรับ · A กระโดด · B ย่อหรือสไลด์ · X บรรจุกระสุน · Y อาวุธถัดไป · LB พุ่ง · RB ใช้ของ · กดก้านขวาฟัน · ปุ่มทิศบนดูอาวุธ ซ้ายขวาเปลี่ยนอาวุธ · Start หยุด',
+'Victory':'ชนะ','Defeat':'แพ้','Well played':'เล่นได้ดี','Run it back':'เอาใหม่อีกรอบ','Run over':'จบการเอาชีวิตรอด','Play again':'เล่นอีกครั้ง','Change loadout':'เปลี่ยนอาวุธ',
+'Blue':'น้ำเงิน','Coral':'ส้ม','You':'คุณ','Leader':'ผู้นำ','Downed':'ล้มได้','Practice':'ฝึก','Wave':'เวฟ','Enemies':'ศัตรู','Zone':'โซน','Overtime':'ต่อเวลา','head':'หัว','Eliminated':'ถูกกำจัด','Player':'ผู้เล่น','Elims':'กำจัด',
+'Outside the zone: get back in':'อยู่นอกโซน: กลับเข้าไป','Point contested':'กำลังแย่งจุด','Take the point':'ไปยึดจุด','Your team holds the point':'ทีมคุณยึดจุดอยู่','Enemy holds the point':'ศัตรูยึดจุดอยู่',
+'Fight':'ลุย!','Round won':'ชนะรอบ','Round lost':'แพ้รอบ','Match point for both teams':'แมตช์พอยต์ทั้งสองทีม','Challenge complete':'ภารกิจสำเร็จ','Double!':'ดับเบิล!','Triple!':'ทริปเปิล!','Unstoppable!':'หยุดไม่อยู่!','On fire!':'ไฟลุก!',
+'Health and ammo topped up':'เติมเลือดและกระสุนแล้ว','Hold out as long as you can.':'อยู่รอดให้นานที่สุด','Try your moves. Nothing here can knock you out.':'ลองท่าได้เลย ที่นี่ไม่มีใครล้มคุณได้','Tutorial complete':'จบบทสอนเล่น','Practise as long as you like.':'ฝึกต่อได้ตามใจ','Nice!':'เยี่ยม!',
+'Skip step':'ข้ามขั้น','Skip step (Enter)':'ข้ามขั้น (Enter)','Skip step (D-pad down)':'ข้ามขั้น (ปุ่มทิศลง)',
+'Tap the dash button (two arrows).':'แตะปุ่มพุ่ง (ลูกศรคู่)','Press LB to burst forward.':'กด LB เพื่อพุ่งไปข้างหน้า','Run forward, then tap the slide button.':'วิ่งไปข้างหน้า แล้วแตะปุ่มสไลด์','Run forward, then press B to slide.':'วิ่งไปข้างหน้า แล้วกด B เพื่อสไลด์','Look down, jump, and fire the RPG at your feet.':'มองลง กระโดด แล้วยิง RPG ใส่เท้าตัวเอง','Look down, press A, then RT to fire at your feet.':'มองลง กด A แล้วกด RT ยิงใส่เท้า','Right-click to lunge forward with the scythe.':'คลิกขวาเพื่อพุ่งฟันด้วยเคียว','Tap Aim to lunge forward with the scythe.':'แตะปุ่มเล็งเพื่อพุ่งด้วยเคียว','Press LT to lunge forward with the scythe.':'กด LT เพื่อพุ่งด้วยเคียว',
+'Stand in the red ring, face the shooter and hold right-click to bounce a shot back.':'ยืนในวงแดง หันหาคนยิง แล้วกดคลิกขวาค้างเพื่อสะท้อนกระสุน','Stand in the red ring, face the shooter and hold Aim to bounce a shot back.':'ยืนในวงแดง หันหาคนยิง แล้วกดปุ่มเล็งค้างเพื่อสะท้อนกระสุน','Stand in the red ring, face the shooter and hold LT to bounce a shot back.':'ยืนในวงแดง หันหาคนยิง แล้วกด LT ค้างเพื่อสะท้อนกระสุน',
+'RPG jump':'กระโดดด้วย RPG','Slide':'สไลด์','Scythe lunge':'พุ่งด้วยเคียว','Katana reflect':'สะท้อนด้วยคาตานะ',
+'Scythe: tap Aim to lunge · Katana: stand in the red ring and hold Aim to bounce shots back · RPG: jump and shoot at your feet to reach the gold ring':'เคียว: แตะเล็งเพื่อพุ่ง · คาตานะ: ยืนในวงแดงแล้วกดเล็งค้างเพื่อสะท้อน · RPG: กระโดดแล้วยิงเท้าเพื่อขึ้นไปถึงวงทอง',
+'Scythe: right-click to lunge · Katana: stand in the red ring and hold right-click to bounce shots back · RPG: jump and shoot at your feet to reach the gold ring':'เคียว: คลิกขวาเพื่อพุ่ง · คาตานะ: ยืนในวงแดงแล้วกดคลิกขวาค้างเพื่อสะท้อน · RPG: กระโดดแล้วยิงเท้าเพื่อขึ้นไปถึงวงทอง',
+'Spectating':'กำลังดู','View (V)':'มุมกล้อง (V)','Final elimination':'การกำจัดครั้งสุดท้าย','Click or press a key to skip':'คลิกหรือกดปุ่มเพื่อข้าม','Turn your phone sideways to play':'หมุนมือถือแนวนอนเพื่อเล่น','Change loadout any time':'เปลี่ยนอาวุธได้ตลอด',
+'remaining':'เหลือ','Left':'ซ้าย','Right':'ขวา',': jump twice, right click to lunge ·':': กระโดดสองครั้ง คลิกขวาเพื่อพุ่ง ·',': hold right click to reflect bullets ·':': กดคลิกขวาค้างเพื่อสะท้อนกระสุน ·',': shoot at your feet to launch yourself ·':': ยิงที่เท้าเพื่อดีดตัวขึ้น ·','utility ·':'ใช้อุปกรณ์ ·','scores ·':'ดูคะแนน ·','pause':'หยุด','Healing…':'กำลังรักษา…','Reloading':'กำลังบรรจุ','lunge ready':'พุ่งได้แล้ว'
+};
+const TH_RULES=[
+ [/^Level (\d+)$/,m=>`เลเวล ${m[1]}`],[/^(\d+) XP to level (\d+)$/,m=>`อีก ${m[1]} XP ถึงเลเวล ${m[2]}`],
+ [/^\+(\d+) XP · Level (\d+)( · Level up!)?$/,m=>`+${m[1]} XP · เลเวล ${m[2]}${m[3]?' · เลเวลอัป!':''}`],
+ [/^Unlocked: (.*)$/,m=>'ปลดล็อก: '+m[1].split(', ').map(x=>{const w=x.match(/^(\w+) (weapon colour|helmet)$/);return w?(w[2]==='helmet'?'หมวก':'สีอาวุธ')+tr(w[1]):x;}).join(', ')],
+ [/^(.*) · level (\d+)$/,m=>`${tr(m[1])} · เลเวล ${m[2]}`],[/^(.*) · (\d+) wins$/,m=>`${tr(m[1])} · ชนะ ${m[2]} ครั้ง`],
+ [/^Today's challenges · (\d+) completed so far$/,m=>`ภารกิจวันนี้ · สำเร็จแล้ว ${m[1]}`],
+ [/^✓ (.*)$/,m=>'✓ '+tr(m[1])],
+ [/^Your record here: (\d+) wins from (\d+) matches · best (\d+) eliminations in one match$/,m=>`สถิติของคุณ: ชนะ ${m[1]} จาก ${m[2]} แมตช์ · กำจัดมากสุด ${m[3]} ในแมตช์เดียว`],
+ [/^Eliminations by weapon: (.*)$/,m=>'กำจัดแยกตามอาวุธ: '+m[1].split(' · ').map(x=>x.replace(/^(.*) (\d+)$/,(_,w,n)=>tr(w)+' '+n)).join(' · ')],
+ [/^Wave (\d+) cleared$/,m=>`ผ่านเวฟ ${m[1]}`],[/^Wave (\d+)$/,m=>`เวฟ ${m[1]}`],[/^(\d+) enemies$/,m=>`ศัตรู ${m[1]} ตัว`],[/^Your best: wave (\d+)$/,m=>`สถิติของคุณ: เวฟ ${m[1]}`],
+ [/^You reached wave (\d+)\. New best!$/,m=>`คุณไปถึงเวฟ ${m[1]} สถิติใหม่!`],[/^You reached wave (\d+)\. Best: (\d+)\.$/,m=>`คุณไปถึงเวฟ ${m[1]} สูงสุด: ${m[2]}`],
+ [/^Round (\d+)$/,m=>`รอบที่ ${m[1]}`],[/^First to (\d+) rounds$/,m=>`ใครถึง ${m[1]} รอบก่อนชนะ`],[/^First to (\d+) eliminations$/,m=>`ใครกำจัดครบ ${m[1]} ก่อนชนะ`],
+ [/^Have more players in the ring than the enemy\. First to (\d+)\.$/,m=>`ให้ทีมคุณอยู่ในวงมากกว่าศัตรู ถึง ${m[1]} แต้มก่อนชนะ`],[/^You are on team (Blue|Coral)$/,m=>'คุณอยู่ทีม'+tr(m[1])],
+ [/^Free for all: you finished with (\d+) eliminations\.$/,m=>`ตัวใครตัวมัน: คุณกำจัดได้ ${m[1]} ครั้ง`],[/^(.*): final score (\d+) – (\d+)\.( Waiting for the leader to start again\.)?$/,m=>`${tr(m[1])}: คะแนน ${m[2]} – ${m[3]}${m[4]?' รอหัวหน้าเริ่มใหม่':''}`],
+ [/^Step (\d+) of (\d+) · (.*)$/,m=>`ขั้นที่ ${m[1]} จาก ${m[2]} · ${tr(m[3])}`],
+ [/^Press (.+) to burst forward\.$/,m=>`กด ${m[1]} เพื่อพุ่งไปข้างหน้า`],[/^Run forward with (.+), then press (.+) to slide\.$/,m=>`วิ่งไปข้างหน้าด้วย ${m[1]} แล้วกด ${m[2]} เพื่อสไลด์`],
+ [/^Eliminated by (.*)$/,m=>`ถูก ${m[1]} กำจัด`],[/^(.*) · respawning in ([\d.]+)$/,m=>`${tr(m[1])} · เกิดใหม่ใน ${m[2]}`],[/^Change loadout · (\d+)s$/,m=>`เปลี่ยนอาวุธ · ${m[1]} วิ`],
+ [/^Swapped with (.*)\.$/,m=>`สลับกับ ${tr(m[1])} แล้ว`],[/^Send this link to your friends\. .*Mode: (.*)\.$/,m=>`ส่งลิงก์นี้ให้เพื่อน เปิดหน้านี้ค้างไว้ เครื่องของคุณเป็นตัวรันเกม โหมด: ${tr(m[1])}`],
+ [/^guard (\d+)%$/,m=>`ตั้งรับ ${m[1]}%`],[/^lunge ([\d.]+)s$/,m=>`พุ่งใน ${m[1]} วิ`],[/^(.*) → (.*) · (.*?)( · headshot)?$/,m=>`${tr(m[1])} → ${m[2]==='you'?'คุณ':m[2]} · ${tr(m[3])}${m[4]?' · ยิงหัว':''}`],
+ [/^Friend (\d+)$/,m=>`เพื่อน ${m[1]}`]
+];
+function tr(s){
+ const k=s.trim();if(!k)return s;let r=Object.prototype.hasOwnProperty.call(TH,k)?TH[k]:undefined;
+ if(r===undefined)for(const [re,fn] of TH_RULES){const m=k.match(re);if(m){r=fn(m);break;}}
+ return r===undefined?s:s.replace(k,()=>r);
+}
+function sayNode(n){
+ if(n.__th!==n.nodeValue)n.__en=n.nodeValue;
+ const want=S.lang==='th'?tr(n.__en):n.__en;n.__th=S.lang==='th'?want:null;
+ if(n.nodeValue!==want)n.nodeValue=want;
+}
+function sayTree(root){
+ if(root.nodeType===3){if(!(root.parentNode&&root.parentNode.closest('#lang')))sayNode(root);return;}
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))sayTree(n);
+}
+new MutationObserver(list=>{if(S.lang!=='th')return;for(const m of list){if(m.type==='characterData')sayTree(m.target);else for(const n of m.addedNodes)sayTree(n);}})
+ .observe($('app'),{subtree:true,childList:true,characterData:true});
+
 /* ---------- HUD ---------- */
 function renderBoard(){
  const rows=actors.slice().sort((a,b)=>(mode==='ffa'?0:a.team-b.team)||b.kills-a.kills);
@@ -2118,12 +2320,13 @@ function updateHUD(dt){
  const p=player,s=p.slots[p.cur],d=s.d;
  $('hpn').textContent=Math.ceil(p.hp);$('hpfill').style.width=p.hp+'%';$('hpfill').style.background=p.hp<35?'var(--coral)':'var(--bone)';
  $('dash').style.width=(100-p.dashCD/3.2*100)+'%';$('dash').style.opacity=p.dashCD>0?.4:1;
- if(d.mag){$('am').textContent=p.reloadT>0?'…':s.ammo;$('amr').textContent='/ '+d.mag;}else if(d.util){$('am').textContent=s.count;$('amr').textContent='left';}else{$('am').textContent='∞';$('amr').textContent=d.guard?`guard ${Math.round((p.guardT??2.5)/2.5*100)}%`:d.lunge?(p.lungeCD>0?`lunge ${p.lungeCD.toFixed(1)}s`:'lunge ready'):'';}
+ if(d.mag){$('am').textContent=p.reloadT>0?'…':s.ammo;$('amr').textContent='/ '+d.mag;}else if(d.util){$('am').textContent=s.count;$('amr').textContent='remaining';}else{$('am').textContent='∞';$('amr').textContent=d.guard?`guard ${Math.round((p.guardT??2.5)/2.5*100)}%`:d.lunge?(p.lungeCD>0?`lunge ${p.lungeCD.toFixed(1)}s`:'lunge ready'):'';}
  $('wn').textContent=p.healT>0?'Healing…':p.reloadT>0?'Reloading':d.name;
  if(isTouch)for(const el of document.querySelectorAll('.tslot')){const i=+el.dataset.s;el.textContent=p.slots[i].d.name;el.classList.toggle('on',i===p.cur);}
  const sl=$('slots').children;for(let i=0;i<sl.length;i++)sl[i].className=i===p.cur?'on':'';
  if(mode==='ffa'){let lead=0;for(const a of actors)if(!a.isPlayer)lead=Math.max(lead,a.kills);$('sa').textContent=p.kills;$('sb').textContent=lead;$('timer').textContent=fmt(match.time);}
  else if(mode==='range'){$('sa').textContent=p.kills;$('sb').textContent='';$('timer').textContent='∞';if(tut)$('info').textContent='';else if(p.alive&&$('info').textContent==='')$('info').textContent=TIPS();}
+ else if(mode==='surv'){$('sa').textContent=match.wave;$('sb').textContent=actors.reduce((n,a)=>n+(!a.isPlayer&&a.alive?1:0),0);$('timer').textContent=match.waveT>0?Math.ceil(match.waveT):p.kills;}
  else if(mode==='hold'){$('sa').textContent=Math.floor(match.score[0]);$('sb').textContent=Math.floor(match.score[1]);$('timer').textContent=state==='countdown'?Math.ceil(match.phaseT):match.time>0?fmt(match.time):'Overtime';
   const h=holder();$('info').textContent=p.alive?(h===-1?'Point contested':h===null?'Take the point':h===p.team?'Your team holds the point':'Enemy holds the point'):$('info').textContent;}
  else{$('sa').textContent=match.score[0];$('sb').textContent=match.score[1];
@@ -2131,7 +2334,9 @@ function updateHUD(dt){
  // crosshair
  const hs=Math.hypot(p.vel.x,p.vel.z);const sp=(p.ads?d.ads||0:d.spread||0)+p.bloom+(p.onGround?0:.03)+hs*.0025;
  const gap=d.melee||d.util?4:4+sp*innerHeight*.9;const ci=$('cross').children;
- ci[0].style.top=(-gap-9)+'px';ci[1].style.top=gap+'px';ci[2].style.left=(-gap-9)+'px';ci[3].style.left=gap+'px';
+ const cl=CH_SIZE[S.chSize]||9;ci[0].style.top=(-gap-cl)+'px';ci[1].style.top=gap+'px';ci[2].style.left=(-gap-cl)+'px';ci[3].style.left=gap+'px';
+ ci[0].style.height=ci[1].style.height=cl+'px';ci[2].style.width=ci[3].style.width=cl+'px';
+ drawRadar(p);
  $('cross').style.display=(d.scope&&p.ads)||!p.alive?'none':'';
  $('scope').hidden=!(d.scope&&vm.adsT>.85&&p.alive);
  hitmT-=dt;if(hitmT<=0)$('hitm').style.opacity=0;
@@ -2193,8 +2398,8 @@ const netCount=k=>{counts[k]++;};
 const netEv=e=>{if(NET.role==='host'&&mode!=='demo')NET.ev.push(e);};
 const send=(c,m)=>{try{if(c&&c.open)c.send(m);}catch(e){}};
 const newInput=()=>({wx:0,wz:0,yaw:0,pitch:0,held:false,ads:false,crouch:false,cur:0,rd:0,load:null,n:{...counts},seen:null});
-const kindOk=(l)=>({prim:LO.prim.list.includes(l&&l.prim)?l.prim:'rifle',sec:LO.sec.list.includes(l&&l.sec)?l.sec:'pistol',util:LO.util.list.includes(l&&l.util)?l.util:'frag',melee:LO.melee.list.includes(l&&l.melee)?l.melee:'blade'});
-const myLoad=()=>({prim:S.prim,sec:S.sec,util:S.util,melee:S.melee});
+const kindOk=(l)=>({helmet:HATS.includes(l&&l.helmet)?l.helmet:'striker',prim:LO.prim.list.includes(l&&l.prim)?l.prim:'rifle',sec:LO.sec.list.includes(l&&l.sec)?l.sec:'pistol',util:LO.util.list.includes(l&&l.util)?l.util:'frag',melee:LO.melee.list.includes(l&&l.melee)?l.melee:'blade'});
+const myLoad=()=>({helmet:S.helmet,prim:S.prim,sec:S.sec,util:S.util,melee:S.melee});
 function quickMelee(){const p=player;if(!p||!p.alive||p.cur===2)return;netCount('meleeN');const prev=p.cur;swapTo(p,2);p.swapT=0;p.fireCD=0;weaponTick(p,0,true,true);setTimeout(()=>{if(player===p&&p.cur===2)swapTo(p,prev);},450);}
 
 function lobbyText(t){$('lmsg').textContent=t;}
@@ -2395,12 +2600,12 @@ zoneMesh.position.y=15;zoneMesh.visible=false;scene.add(zoneMesh);
 /* ---------- final-elimination replay ---------- */
 const REC=[];let replay=null;
 function record(){
- if(mode==='demo'||mode==='range'||mode==='hold'||!match||state==='countdown')return;
+ if(mode==='demo'||mode==='range'||mode==='hold'||mode==='surv'||!match||state==='countdown')return;
  REC.push({t:now,a:actors.map(a=>[a.pos.x,a.pos.y,a.pos.z,a.yaw,a.pitch,a.H,a.alive?1:0,a.cur])});
  while(REC.length&&REC[0].t<now-9)REC.shift();
 }
 function startReplay(){
- const K_=lastKill;if(!K_||mode==='hold'||mode==='range'||now-K_.t>7||!actors.includes(K_.v)||!actors.includes(K_.k))return false;
+ const K_=lastKill;if(!K_||mode==='surv'||mode==='hold'||mode==='range'||now-K_.t>7||!actors.includes(K_.v)||!actors.includes(K_.k))return false;
  const frames=REC.filter(f=>f.t>K_.t-1.5&&f.t<K_.t+.7&&f.a.length===actors.length);if(frames.length<6)return false;
  const saved=actors.map(a=>({pos:a.pos.clone(),vel:a.vel.clone(),yaw:a.yaw,pitch:a.pitch,H:a.H,alive:a.alive,cur:a.cur,deadT:a.deadT,death:a.death}));
  const temp=[];for(const a of actors){if(!a.vis){a.vis=botMesh(colorOf(a),a.name,a.slots[a.cur].k,a.look);scene.add(a.vis.g);temp.push(a);}a.vis.head.visible=true;a.vis.tag.visible=false;}
@@ -2498,6 +2703,7 @@ function update(dt){
  if(state==='live'){
   if(mode==='range')rangeTick(dt);
   else if(mode==='hold')holdTick(dt);
+  else if(mode==='surv')survTick(dt);
   else if(mode==='ffa'){match.time-=dt;if(match.time<=0){let lead=null;for(const a of actors)if(!lead||a.kills>lead.kills)lead=a;endMatch(lead===p||lead.kills===p.kills,lead);}}
   else{match.zoneIn-=dt;if(match.zoneIn<=0){match.zoneR=Math.max(HALF<25?6:9,match.zoneR-dt*(HALF<25?.6:.85));}
    for(const a of actors)if(a.alive&&Math.hypot(a.pos.x,a.pos.z)>match.zoneR){a.zoneAcc=(a.zoneAcc||0)+dt*12;if(a.zoneAcc>=4){damage(a,a.zoneAcc,null,false,'Zone');a.zoneAcc=0;}}}
@@ -2516,7 +2722,7 @@ function update(dt){
 /* ---------- boot ---------- */
 function start(data){
  if(data&&data.S)Object.assign(S,data.S);
- $('load').remove();startDemo();requestAnimationFrame(frame);snap();
+ $('load').remove();applyGfx();startDemo();if(S.lang==='th')sayTree($('app'));requestAnimationFrame(frame);snap();
  if(roomFromLink())openLobby();
 }
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__bf={get actors(){return actors},get player(){return player},get state(){return state},swapTo,damage};
